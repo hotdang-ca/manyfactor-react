@@ -86,5 +86,32 @@ export const AuthController = {
                 console.error(error);
                 throw new Error(error);
             });
+    },
+    signIn: (email) => {
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+            body: JSON.stringify({
+                email,
+            }),
+        };
+
+        return fetch('/api/auth/signin', options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                console.log('parsedApiResponse', parsedApiResponse);
+                
+                const { credential } = parsedApiResponse;
+                if (!credential) {
+                    // didnt work
+                    throw new Error('No such user.');
+                }
+
+                return ({ credential });
+            })
+            .catch((error) => {
+                console.error(error);
+                throw new Error(error);
+            });
     }
 }

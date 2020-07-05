@@ -50,6 +50,14 @@ const Form = styled.form`
   }
 `;
 
+const ChromelessButton = styled.button`
+  border: none;
+  background-color: rgba(0,0,0,0);
+  padding: 0;
+  color: buttontext;
+  font-size: 1rem;
+`;
+
 const Container = styled.div`
   display: flex;
   flex-direction: column;
@@ -64,15 +72,17 @@ const ErrorMessage = styled.div`
 `;
 
 function App() {
-  const [email, setEmail] = useState('james@hotdang.ca');
+  const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [enrollementStep, setEnrollmentStep] = useState(0);
+  const [enrollmentStep, setEnrollmentStep] = useState(0);
   const [OTP, setOTP] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
   const [canSubmitChallenge, setCanSubmitChallenge] = useState(false);
+  const [shouldLogin, setShouldLogin] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
 
   const otpChanged = (input) => {
     setOTP(input);
@@ -86,18 +96,106 @@ function App() {
     ChallengeController.validate(OTP, email).then((response) => {
       setIsLoading(false);
       setEnrollmentStep(2);
+      setIsSignedIn(true);
     })
     .catch((err) => {
       setIsLoading(false);
       setErrorMessage(err.message);
-    })
+    });
   }
 
   const checkOtp = (input) => {
     setCanSubmitChallenge(input && input.length === 6);
   }
 
-  const renderStep = (currentStep) => {
+  const handleEmailSignin = (e) => {
+    e.preventDefault();
+
+    console.log('email', email);
+
+    if (!email || !email.length) {
+      setErrorMessage('You must specify an email address.');
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadingMessage('Checking credential...');
+    
+    AuthController.signIn(email).then((response) => {
+      // todo: 
+      const { credential } = response;
+      // TODO: determine preferred factor. For now, we will use email
+      const { email } = credential;
+      if (!email) {
+        this.setIsLoading(false);
+        this.setErrorMessage('No email to be able to challenge against.');
+      }
+
+      ChallengeController.newEmail(email).then((response) => {
+        if (response === 'ok') {
+          setEnrollmentStep(1);
+          setIsLoading(false);
+          setLoadingMessage('');
+        }
+      });
+    }).catch((err) => {
+      this.setIsLoading(false);
+      this.setErrorMessage(err.message);
+    });
+  }
+
+  const renderLoginStep = (currentStep) => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <Form onSubmit={handleEmailSignin}>
+            <EmailInput type="email" placeholder="your email address" onChange={(e) => setEmail(e.target.value)} />
+            
+            {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+
+            <NextButton type="submit">Next</NextButton>
+          </Form>
+        )
+      case 1:
+        return (
+          <Container>
+            <p>A 6-digit token has been sent to {email}. Check your email, and input the code below.</p>
+            
+            <Form onSubmit={validateOtp}>
+              <OTPInput
+                value={OTP}
+                onChange={otpChanged}
+                autoFocus
+                OTPLength={6}
+                otpType="number"
+                disabled={false}
+              />
+
+              { errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+
+              <NextButton
+                type="button"
+                onClick={validateOtp}
+                disabled={!canSubmitChallenge}
+              >
+                Validate
+              </NextButton>
+            </Form>
+          </Container>
+        );
+      case 2:
+        return (
+          <Container>
+            <h2>Looks like you're all good!</h2>
+            <p>We should send some instructions here on adding another factor.</p>
+          </Container>
+        );        
+      default:
+        return (<div>What?</div>);
+    }
+  }
+
+  const renderSignupStep = (currentStep) => {
     switch (currentStep) {
       case 0:
         return (
@@ -187,12 +285,37 @@ function App() {
       <AppHeader>Manyfactor.io</AppHeader>
       <AppHeader secondary>BETA</AppHeader>
 
-      <h2>Sign Up</h2>
+      <h2>{ shouldLogin ? 'Log In' : 'Sign Up'}</h2>
 
-      <div>
-        { isLoading ? renderLoading() : renderStep(enrollementStep) }
-      </div>
+      {
+        shouldLogin ? 
+        (
+          <div>
+            { isLoading ? renderLoading() : renderLoginStep(enrollmentStep)}
+          </div>  
+        )
+        : (
+          <div>
+            { isLoading ? renderLoading() : renderSignupStep(enrollmentStep) }
+          </div>
+        )
 
+      }
+      
+      {
+        isSignedIn
+        ? null
+        : (
+            <div>
+            { 
+              shouldLogin
+              ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create</ChromelessButton> one.</div>)
+              : (<div>Already have an account? <ChromelessButton type="button" onClick={() => setShouldLogin(true)}>Login</ChromelessButton> instead.</div>)
+            }  
+          </div>
+        )
+      }
+      
     </AppBody>
   );
 }
