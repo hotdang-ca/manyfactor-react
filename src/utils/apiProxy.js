@@ -32,6 +32,7 @@ export const ChallengeController = {
 
     },
     validate: (challengeResponse, principal) => {
+        let token; // this endpoint will send a JWT token
         const options = {
             method: 'post',
             headers: getHeaders(),
@@ -42,16 +43,24 @@ export const ChallengeController = {
         };
 
         return fetch('/api/challenges/validate', options)
-            .then((apiResponse) => apiResponse.json())
+            .then((apiResponse) => {
+                token = apiResponse.headers.get('x-access-token');
+                if (!token) {
+                    throw new Error('JWT not issued');
+                }
+                return apiResponse.json();
+            })
             .then((parsedApiResponse) => {
                 const { status, error } = parsedApiResponse;
                 if (error) {
                     throw new Error(error);
                 }
 
-                if (status === 'ok') {
-                    return parsedApiResponse.status;
+                if (status === 'success') {
+                    return [parsedApiResponse.status, token];
                 }
+
+                throw new Error('Could not verify');
             })
             .catch((error) => {
                 throw new Error(error.message);

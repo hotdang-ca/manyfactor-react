@@ -93,10 +93,14 @@ function App() {
     setIsLoading(true);
     setLoadingMessage('Validating token...');
 
-    ChallengeController.validate(OTP, email).then((response) => {
-      setIsLoading(false);
-      setEnrollmentStep(2);
-      setIsSignedIn(true);
+    ChallengeController.validate(OTP, email).then(([response, jwtToken]) => {
+      // response has a header... can we get it from here?
+      console.log('got a token', jwtToken);
+      if (response === 'success') {
+        setIsLoading(false);
+        setEnrollmentStep(2);
+        setIsSignedIn(true);
+      }
     })
     .catch((err) => {
       setIsLoading(false);
