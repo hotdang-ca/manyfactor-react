@@ -73,6 +73,7 @@ const ErrorMessage = styled.div`
 
 function App() {
   const [email, setEmail] = useState('');
+  const [sub, setSub] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -93,7 +94,7 @@ function App() {
     setIsLoading(true);
     setLoadingMessage('Validating token...');
 
-    ChallengeController.validate(OTP, email).then(([response, jwtToken]) => {
+    ChallengeController.validate(OTP, email, sub).then(([response, jwtToken]) => {
       // response has a header... can we get it from here?
       console.log('got a token', jwtToken);
       if (response === 'success') {
@@ -128,14 +129,18 @@ function App() {
     AuthController.signIn(email).then((response) => {
       // todo: 
       const { credential } = response;
+      
       // TODO: determine preferred factor. For now, we will use email
-      const { email } = credential;
-      if (!email) {
-        this.setIsLoading(false);
-        this.setErrorMessage('No email to be able to challenge against.');
+      const { email, user } = credential;
+
+      setSub(user.id);
+      
+      if (!email || !user) {
+        setIsLoading(false);
+        setErrorMessage('No email to be able to challenge against.');
       }
 
-      ChallengeController.newEmail(email).then((response) => {
+      ChallengeController.newEmail(email, user.id).then((response) => {
         if (response === 'ok') {
           setEnrollmentStep(1);
           setIsLoading(false);
@@ -143,8 +148,8 @@ function App() {
         }
       });
     }).catch((err) => {
-      this.setIsLoading(false);
-      this.setErrorMessage(err.message);
+      setIsLoading(false);
+      setErrorMessage(err.message);
     });
   }
 
@@ -265,14 +270,19 @@ function App() {
       setIsLoading(false);
       return;
     }
+
     // create a user
-    AuthController.signUp(email, firstName, lastName).then((response) => {
+    AuthController.signUp(email, firstName, lastName).then((signUpResponse) => {
+      console.log('signupResponse', signUpResponse);
+
+      const { user } = signUpResponse;
+
       setErrorMessage();
       setLoadingMessage('Setting up challenge...');
 
-      ChallengeController.newEmail(email)
-        .then((response) => {
-          if (response === 'ok') {
+      ChallengeController.newEmail(email, user.id)
+        .then((newEmailChallengeResponse) => {
+          if (newEmailChallengeResponse === 'ok') {
             setEnrollmentStep(1);
             setLoadingMessage('');
             setIsLoading(false);

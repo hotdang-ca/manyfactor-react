@@ -6,13 +6,14 @@ const getHeaders = () => {
 }
 
 export const ChallengeController = {
-    newEmail: (email) => {
+    newEmail: (email, sub) => {
         const options = {
             method: 'post',
             headers: getHeaders(),
             body: JSON.stringify({
                 type: 'email',
                 destination: email,
+                sub: sub,
             }),
         };
 
@@ -31,7 +32,7 @@ export const ChallengeController = {
     newSms: (sms) => {
 
     },
-    validate: (challengeResponse, principal) => {
+    validate: (challengeResponse, principal, sub) => {
         let token; // this endpoint will send a JWT token
         const options = {
             method: 'post',
@@ -39,6 +40,7 @@ export const ChallengeController = {
             body: JSON.stringify({
                 challengeResponse,
                 principal,
+                sub,
             }),
         };
 
@@ -83,19 +85,20 @@ export const AuthController = {
         return fetch('/api/auth/signup', options)
             .then((apiResponse) => apiResponse.json())
             .then((parsedApiResponse) => {
-                const { user, credential } = parsedApiResponse;
-                if (!user || !credential) {
+                const { user } = parsedApiResponse;
+                if (!user || !user.credential) {
                     // didnt work
                     return;
                 }
 
-                return ({ user, credential });
+                return ({ user });
             })
             .catch((error) => {
                 console.error(error);
                 throw new Error(error);
             });
     },
+    
     signIn: (email) => {
         const options = {
             method: 'post',
