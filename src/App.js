@@ -276,6 +276,8 @@ function App() {
       console.log('signupResponse', signUpResponse);
 
       const { user } = signUpResponse;
+      
+      setSub(user.id);
 
       setErrorMessage();
       setLoadingMessage('Setting up challenge...');

@@ -13,7 +13,7 @@ export const ChallengeController = {
             body: JSON.stringify({
                 type: 'email',
                 destination: email,
-                sub: sub,
+                sub,
             }),
         };
 
@@ -29,9 +29,9 @@ export const ChallengeController = {
                 throw new Error(error);
             });
     },
-    newSms: (sms) => {
 
-    },
+    newSms: (sms) => {},
+
     validate: (challengeResponse, principal, sub) => {
         let token; // this endpoint will send a JWT token
         const options = {
@@ -98,7 +98,7 @@ export const AuthController = {
                 throw new Error(error);
             });
     },
-    
+
     signIn: (email) => {
         const options = {
             method: 'post',
