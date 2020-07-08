@@ -3,6 +3,7 @@ import { BrowserRouter, Switch, Link, Route } from 'react-router-dom';
 import styled from 'styled-components';
 
 import Authentication from '../Authentication/Authentication';
+import UserProfile from '../UserProfile/UserProfile';
 
 const CenteredContainer = styled.div`
     display: flex;
@@ -14,6 +15,9 @@ function MainRouter() {
     return (
         <BrowserRouter>
             <Switch>
+                <Route path="/me">
+                    <UserProfile />
+                </Route>
                 <Route path="/auth">
                     <Authentication />
                 </Route>

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import styled from 'styled-components';
 import OTPInput from 'otp-input-react';
 import { AuthController, ChallengeController } from '../../utils/apiProxy';
+import { useHistory } from 'react-router-dom';
+import { TokenController } from '../../utils/cachedAssets';
 
 const AppBody = styled.div`
   display: flex;
@@ -90,6 +92,8 @@ function Authentication() {
   const [shouldLogin, setShouldLogin] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
 
+  const history = useHistory();
+
   const otpChanged = (input) => {
     setOTP(input);
     checkOtp(input); // TODO: maybe this can be a useEffect...
@@ -101,11 +105,11 @@ function Authentication() {
 
     ChallengeController.validate(OTP, email, sub).then(([response, jwtToken]) => {
       // response has a header... can we get it from here?
-      console.log('got a token', jwtToken);
       if (response === 'success') {
         setIsLoading(false);
         setEnrollmentStep(2);
         setIsSignedIn(true);
+        TokenController.storeToken(jwtToken);
       }
     })
     .catch((err) => {
@@ -202,6 +206,7 @@ function Authentication() {
           <Container>
             <h2>Looks like you're all good!</h2>
             <p>We should send some instructions here on adding another factor.</p>
+            <NextButton onClick={() => history.push('/me')}>Go to Your Profile</NextButton>
           </Container>
         );        
       default:
@@ -254,6 +259,7 @@ function Authentication() {
           <Container>
             <h2>Looks like you're all good!</h2>
             <p>We should send some instructions here on adding another factor.</p>
+            <NextButton onClick={() => history.push('/me')}>Go to Your Profile</NextButton>
           </Container>
         );
     }
