@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import OTPInput from 'otp-input-react';
-import { AuthController, ChallengeController } from './utils/apiProxy';
+import { AuthController, ChallengeController } from '../../utils/apiProxy';
+import { useHistory } from 'react-router-dom';
+import { TokenController } from '../../utils/cachedAssets';
 
 const AppBody = styled.div`
   display: flex;
@@ -20,6 +22,11 @@ const AppHeader = styled.h1`
     width: 100%;
     text-align: center;
     padding: 16px;`}
+`;
+
+const PaddedDiv = styled.div`
+  margin: 16px auto;
+  padding: 16px;
 `;
 
 const EmailInput = styled.input`
@@ -54,7 +61,7 @@ const ChromelessButton = styled.button`
   border: none;
   background-color: rgba(0,0,0,0);
   padding: 0;
-  color: buttontext;
+  color: #319dfb;
   font-size: 1rem;
 `;
 
@@ -71,7 +78,7 @@ const ErrorMessage = styled.div`
   color: white;
 `;
 
-function App() {
+function Authentication() {
   const [email, setEmail] = useState('');
   const [sub, setSub] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -85,6 +92,8 @@ function App() {
   const [shouldLogin, setShouldLogin] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
 
+  const history = useHistory();
+
   const otpChanged = (input) => {
     setOTP(input);
     checkOtp(input); // TODO: maybe this can be a useEffect...
@@ -96,11 +105,11 @@ function App() {
 
     ChallengeController.validate(OTP, email, sub).then(([response, jwtToken]) => {
       // response has a header... can we get it from here?
-      console.log('got a token', jwtToken);
       if (response === 'success') {
         setIsLoading(false);
         setEnrollmentStep(2);
         setIsSignedIn(true);
+        TokenController.storeToken(jwtToken);
       }
     })
     .catch((err) => {
@@ -197,6 +206,7 @@ function App() {
           <Container>
             <h2>Looks like you're all good!</h2>
             <p>We should send some instructions here on adding another factor.</p>
+            <NextButton onClick={() => history.push('/me')}>Go to Your Profile</NextButton>
           </Container>
         );        
       default:
@@ -249,6 +259,7 @@ function App() {
           <Container>
             <h2>Looks like you're all good!</h2>
             <p>We should send some instructions here on adding another factor.</p>
+            <NextButton onClick={() => history.push('/me')}>Go to Your Profile</NextButton>
           </Container>
         );
     }
@@ -256,7 +267,7 @@ function App() {
 
   const renderLoading = () => {
     return (
-      <div>{loadingMessage || 'Loading...'}</div>
+      <PaddedDiv>{loadingMessage || 'Loading...'}</PaddedDiv>
     );
   }
 
@@ -322,13 +333,13 @@ function App() {
         isSignedIn
         ? null
         : (
-            <div>
+            <PaddedDiv>
             { 
               shouldLogin
-              ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create</ChromelessButton> one.</div>)
-              : (<div>Already have an account? <ChromelessButton type="button" onClick={() => setShouldLogin(true)}>Login</ChromelessButton> instead.</div>)
+              ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create one</ChromelessButton>.</div>)
+              : (<div>Already have an account? <ChromelessButton type="button" onClick={() => setShouldLogin(true)}>Login instead</ChromelessButton>.</div>)
             }  
-          </div>
+          </PaddedDiv>
         )
       }
       
@@ -336,4 +347,4 @@ function App() {
   );
 }
 
-export default App;
+export default Authentication;
