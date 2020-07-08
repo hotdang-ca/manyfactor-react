@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import OTPInput from 'otp-input-react';
-import { AuthController, ChallengeController } from './utils/apiProxy';
+import { AuthController, ChallengeController } from '../../utils/apiProxy';
 
 const AppBody = styled.div`
   display: flex;
@@ -20,6 +20,11 @@ const AppHeader = styled.h1`
     width: 100%;
     text-align: center;
     padding: 16px;`}
+`;
+
+const PaddedDiv = styled.div`
+  margin: 16px auto;
+  padding: 16px;
 `;
 
 const EmailInput = styled.input`
@@ -54,7 +59,7 @@ const ChromelessButton = styled.button`
   border: none;
   background-color: rgba(0,0,0,0);
   padding: 0;
-  color: buttontext;
+  color: #319dfb;
   font-size: 1rem;
 `;
 
@@ -71,7 +76,7 @@ const ErrorMessage = styled.div`
   color: white;
 `;
 
-function App() {
+function Authentication() {
   const [email, setEmail] = useState('');
   const [sub, setSub] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -256,7 +261,7 @@ function App() {
 
   const renderLoading = () => {
     return (
-      <div>{loadingMessage || 'Loading...'}</div>
+      <PaddedDiv>{loadingMessage || 'Loading...'}</PaddedDiv>
     );
   }
 
@@ -322,13 +327,13 @@ function App() {
         isSignedIn
         ? null
         : (
-            <div>
+            <PaddedDiv>
             { 
               shouldLogin
-              ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create</ChromelessButton> one.</div>)
-              : (<div>Already have an account? <ChromelessButton type="button" onClick={() => setShouldLogin(true)}>Login</ChromelessButton> instead.</div>)
+              ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create one</ChromelessButton>.</div>)
+              : (<div>Already have an account? <ChromelessButton type="button" onClick={() => setShouldLogin(true)}>Login instead</ChromelessButton>.</div>)
             }  
-          </div>
+          </PaddedDiv>
         )
       }
       
@@ -336,4 +341,4 @@ function App() {
   );
 }
 
-export default App;
+export default Authentication;
