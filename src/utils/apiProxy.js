@@ -1,8 +1,21 @@
-const getHeaders = () => {
-    return {
+var jwtDecode = require('jwt-decode');
+
+const getHeaders = (token) => {
+    const headers = {
         'Content-Type': 'application/json',
         'User-agent': 'manyfactor-react',
     };
+    if (token) {
+        headers['x-access-token'] = token;
+    }
+
+    return headers;
+}
+
+const decodeJwt = (jwt) => {
+    var decodeJwt = jwtDecode(jwt);
+    // console.log(decodeJwt);
+    return decodeJwt;
 }
 
 export const ChallengeController = {
@@ -120,6 +133,42 @@ export const AuthController = {
                 }
 
                 return ({ credential });
+            })
+            .catch((error) => {
+                console.error(error);
+                throw new Error(error);
+            });
+    }
+}
+
+export const UserController = {
+    fetchUserDetails: (token) => {
+        if (!token) {
+            throw new Error('No token specified.');
+        }
+
+        const decoded = decodeJwt(token);
+
+        const { sub } = decoded;
+        if (!sub) {
+            throw new Error('Not a valid token');
+        }
+
+        const options = {
+            method: 'get',
+            headers: getHeaders(token),
+        };
+
+        return fetch(`/api/users/${sub}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                const { user } = parsedApiResponse;
+                if (!user) {
+                    // didnt work
+                    throw new Error('No user returned.');
+                }
+
+                return ({ user });
             })
             .catch((error) => {
                 console.error(error);

@@ -1,21 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { TokenController } from '../../utils/cachedAssets';
 import styled from 'styled-components';
+import { useHistory } from 'react-router-dom';
+import { UserController } from '../../utils/apiProxy';
 
-const CodeArea = styled.pre`
+const CodeArea = styled.div`
     background-color: #efefef;
     padding: 16px;
     border: 1px solid #acacac;
+    font-family: 'Courier New', Courier, monospace;
+    max-width: 40vw;
+    word-break: break-all;
 `;
 
 function UserProfile() {
-    const [user, setUser] = useState({});
-    const [token, setToken] = useState({});
+    const [user, setUser] = useState(null);
+    const [token, setToken] = useState(null);
+    const history = useHistory();
 
     useEffect(() => {
         const token = TokenController.fetchToken();
-        setToken(token);
-    });
+        if (!token) {
+            history.push('/');
+        }
+
+        // if (!user) {
+            UserController.fetchUserDetails(token).then((result) => {
+                setToken(token);
+                setUser(result.user);
+            }).catch((error) => {
+                console.log(error);
+            });
+        // }
+    }, []);
 
     return (
         <div>
@@ -29,7 +46,7 @@ function UserProfile() {
             </div>
             <div>
                 <h2>Token:</h2>
-                <CodeArea>{JSON.stringify(token, null, '\t')}</CodeArea>
+                <CodeArea>{token}</CodeArea>
             </div>
         </div>
     );
