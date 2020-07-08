@@ -19,6 +19,8 @@ const MenuItem = styled.button`
     font-weight: 100;
     font-size: 1rem;
     border: none;
+    width: 100%;
+    text-align: right;
     background-color: rgba(0,0,0,0);
     line-height: 2rem;
     ${(props) => props.active && css`
@@ -28,6 +30,7 @@ const MenuItem = styled.button`
 
 export const FACTORS_MENU = 'factors';
 export const DETAILS_MENU = 'userDetails';
+export const LOGOUT_MENU = 'logout';
 
 function ProfileSideBar(props) {
     const [ current, setCurrent ] = useState(DETAILS_MENU);
@@ -42,10 +45,14 @@ function ProfileSideBar(props) {
         props.onCurrentClicked(FACTORS_MENU);
     }
     
+    const handleLogoutClicked = () => {
+        setCurrent(LOGOUT_MENU)
+        props.onCurrentClicked(LOGOUT_MENU);
+    }
 
     return (
         <SideBarContainer>
-            <h2>Sidebar</h2>
+            <h2>Manyfactor.io</h2>
             <MenuItem
                 active={current === DETAILS_MENU}
                 onClick={handleUserDetailsClicked}
@@ -58,6 +65,13 @@ function ProfileSideBar(props) {
                 onClick={handleFactorsClicked}
             >
                 Factors
+            </MenuItem>
+
+            <MenuItem
+                active={current === LOGOUT_MENU}
+                onClick={handleLogoutClicked}
+            >
+                Sign Out
             </MenuItem>
         </SideBarContainer>
     );

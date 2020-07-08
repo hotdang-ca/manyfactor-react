@@ -3,7 +3,7 @@ import { TokenController } from '../../utils/cachedAssets';
 import styled from 'styled-components';
 import { useHistory } from 'react-router-dom';
 import { UserController } from '../../utils/apiProxy';
-import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU } from './ProfileSideBar';
+import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU } from './ProfileSideBar';
 
 const CodeArea = styled.div`
     background-color: #efefef;
@@ -17,11 +17,42 @@ const CodeArea = styled.div`
 const MainContent = styled.div`
     width: 80vw;
 `;
+
 const UserProfileContainer = styled.div`
     display: flex;
     flex-direction: row;
     height: 100vh;
-    width: 100vw;
+    padding: 0 16px;
+`;
+
+const CredentialSetContainer = styled.div`
+    display: flex;
+    flex-direction: column;
+`;
+
+const CredentialSet = styled.div`
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    background-color: #efefef;
+    padding: 8px;
+`;
+
+const CredentialLabel = styled.span`
+    font-weight: bold;
+`;
+
+const CredentialValue = styled.span`
+`;
+
+const NextButton = styled.button`
+  border: 1px solid black;
+  background-color: white;
+  width: 250px;
+  padding: 16px;
+  font-size: 1.4rem;
 `;
 
 function UserProfile() {
@@ -30,6 +61,7 @@ function UserProfile() {
     const [currentScreen, setCurrentScreen] = useState(DETAILS_MENU);
     const [ message, setMessage ] = useState(null);
     const [ isLoading, setIsLoading ] = useState(false);
+    const [ credential, setCredential ] = useState(null);
 
     const history = useHistory();
 
@@ -39,6 +71,8 @@ function UserProfile() {
                 return 'User Profile';
             case FACTORS_MENU:
                 return 'Factors';
+            case LOGOUT_MENU:
+                return 'Sign Out';
         }
     }
 
@@ -52,6 +86,7 @@ function UserProfile() {
         UserController.fetchUserDetails(token).then((result) => {
             setToken(token);
             setUser(result.user);
+            setCredential(result.user.credential);
             setIsLoading(false);
         }).catch((error) => {
             setIsLoading(false);
@@ -68,6 +103,11 @@ function UserProfile() {
     const handleCurrentClicked = (currentScreen) => {
         setCurrentScreen(currentScreen);
         console.log(currentScreen);
+    }
+
+    const handleSignoutClicked = () => {
+        TokenController.removeToken();
+        history.push('/');
     }
 
     const renderCurrentScreen = (currentScreen) => {
@@ -101,10 +141,50 @@ function UserProfile() {
                         <div>
                             { message } 
                         </div>
+
+                        {
+                            isLoading ? 'Loading...' : 
+                            <CredentialSetContainer>
+                                { 
+                                    <CredentialSet>
+                                        <CredentialLabel>Email:</CredentialLabel> <CredentialValue>{ credential?.email || 'not set' }</CredentialValue>
+                                    </CredentialSet>
+                                }
+                                { 
+                                    <CredentialSet>
+                                        <CredentialLabel>SMS:</CredentialLabel> <CredentialValue>{ credential?.sms || 'not set' }</CredentialValue>
+                                    </CredentialSet>
+                                }
+                                { 
+                                    <CredentialSet>
+                                        <CredentialLabel>Device:</CredentialLabel> <CredentialValue>{ credential?.device || 'not set' }</CredentialValue>
+                                    </CredentialSet>
+                                }
+                            </CredentialSetContainer>
+                        }
+                    </>
+                )
+            case LOGOUT_MENU:
+                return (
+                    <>
+                        <div>
+                            <h2>{ nameForCurrentScreen(currentScreen) }</h2>
+                        </div>
+                        <div>
+                            Are you sure you want to sign out?
+                        </div>
+                        <div>
+                            <NextButton
+                                onClick={handleSignoutClicked}
+                            >
+                                Sign Out
+                            </NextButton>
+                        </div>
                     </>
                 )
         }
     }
+
     return (
         <UserProfileContainer>
             <ProfileSideBar
