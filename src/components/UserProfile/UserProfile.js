@@ -63,9 +63,9 @@ const SmallButton = styled.button`
 `;
 
 function UserProfile() {
-    const [user, setUser] = useState(null);
-    const [token, setToken] = useState(null);
-    const [currentScreen, setCurrentScreen] = useState(DETAILS_MENU);
+    const [ user, setUser ] = useState(null);
+    const [ token, setToken ] = useState(null);
+    const [ currentScreen, setCurrentScreen ] = useState(DETAILS_MENU);
     const [ message, setMessage ] = useState(null);
     const [ isLoading, setIsLoading ] = useState(false);
     const [ credential, setCredential ] = useState(null);

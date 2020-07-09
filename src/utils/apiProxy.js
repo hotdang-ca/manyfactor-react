@@ -43,10 +43,32 @@ export const ChallengeController = {
             });
     },
 
-    newSms: (sms) => {},
+    newSms: (sms, sub) => {
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+            body: JSON.stringify({
+                type: 'sms',
+                destination: sms,
+                sub,
+            }),
+        };
+
+        return fetch('/api/challenges/new', options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                const { status } = parsedApiResponse;
+                if (status === 'ok') {
+                    return status;
+                }
+            }).catch((error) => {
+                // not sure what error looks like yet
+                throw new Error(error);
+            });
+    },
 
     validate: (challengeResponse, principal, sub) => {
-        let token; // this endpoint will send a JWT token
+        let token; // this endpoint will send back a JWT token
         const options = {
             method: 'post',
             headers: getHeaders(),
@@ -83,6 +105,45 @@ export const ChallengeController = {
     }
 }
 
+export const CredentialsController = {
+    update: (token, credential, newData) => {
+        if (!token) {
+            throw new Error('No token specified.');
+        }
+
+        if (!credential) {
+            throw new Error('No credential specified.');
+        }
+        const decoded = decodeJwt(token);
+
+        const { sub } = decoded;
+        if (!sub) {
+            throw new Error('Not a valid token');
+        }
+
+        const options = {
+            method: 'put',
+            headers: getHeaders(token),
+            body: JSON.stringify(newData),
+        };
+
+        return fetch(`/api/auth/update/${credential.id}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                const { credential } = parsedApiResponse;
+                if (!credential) {
+                    // didnt work
+                    throw new Error('No user returned.');
+                }
+
+                return ({ credential });
+            })
+            .catch((error) => {
+                console.error(error);
+                throw new Error(error);
+            });
+    }
+}
 export const AuthController = {
     signUp: (email, firstName, lastName) => {
         const options = {
@@ -157,6 +218,40 @@ export const UserController = {
         const options = {
             method: 'get',
             headers: getHeaders(token),
+        };
+
+        return fetch(`/api/users/${sub}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                const { user } = parsedApiResponse;
+                if (!user) {
+                    // didnt work
+                    throw new Error('No user returned.');
+                }
+
+                return ({ user });
+            })
+            .catch((error) => {
+                console.error(error);
+                throw new Error(error);
+            });
+    },
+    update: (token, newData) => {
+        if (!token) {
+            throw new Error('No token specified.');
+        }
+
+        const decoded = decodeJwt(token);
+
+        const { sub } = decoded;
+        if (!sub) {
+            throw new Error('Not a valid token');
+        }
+
+        const options = {
+            method: 'put',
+            headers: getHeaders(token),
+            body: JSON.stringify(newData),
         };
 
         return fetch(`/api/users/${sub}`, options)
