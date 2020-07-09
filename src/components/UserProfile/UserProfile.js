@@ -169,15 +169,26 @@ function UserProfile() {
                                                 credential?.sms 
                                                 || 
                                                 <>
-                                                    not set <SmallButton onClick={handleAddSmsClicked}>Add</SmallButton>
+                                                    not set
                                                 </>
                                             }
+                                            &nbsp;<SmallButton onClick={handleAddSmsClicked}>{credential?.sms ? 'Change' : 'Add' }</SmallButton>
                                         </CredentialValue>
                                     </CredentialSet>
                                 }
                                 { 
                                     <CredentialSet>
-                                        <CredentialLabel>Device:</CredentialLabel> <CredentialValue>{ credential?.device || <>not set <SmallButton disabled={true}>Add</SmallButton></>}</CredentialValue>
+                                        <CredentialLabel>Device:</CredentialLabel> 
+                                        <CredentialValue>
+                                            { 
+                                                credential?.device 
+                                                || 
+                                                <>
+                                                    not set 
+                                                </>
+                                            }
+                                            &nbsp;<SmallButton disabled={true} onClick={() => {}}>{credential?.device ? 'Change' : 'Add' }</SmallButton>
+                                        </CredentialValue>
                                     </CredentialSet>
                                 }
                             </CredentialSetContainer>
