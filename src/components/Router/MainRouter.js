@@ -4,6 +4,7 @@ import styled from 'styled-components';
 
 import Authentication from '../Authentication/Authentication';
 import UserProfile from '../UserProfile/UserProfile';
+import EnrollSms from '../EnrollSms/EnrollSms';
 
 const CenteredContainer = styled.div`
     display: flex;
@@ -15,7 +16,10 @@ function MainRouter() {
     return (
         <BrowserRouter>
             <Switch>
-                <Route path="/me">
+                <Route path="/me/enroll-sms" exact={true}>
+                    <EnrollSms />
+                </Route>
+                <Route path="/me" exact={true}>
                     <UserProfile />
                 </Route>
                 <Route path="/auth">

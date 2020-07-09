@@ -55,6 +55,13 @@ const NextButton = styled.button`
   font-size: 1.4rem;
 `;
 
+const SmallButton = styled.button`
+    border: 1px solid black;
+    background-color: white;
+    padding: 4px 16px;
+    font-size: 0.8rem;
+`;
+
 function UserProfile() {
     const [user, setUser] = useState(null);
     const [token, setToken] = useState(null);
@@ -99,6 +106,10 @@ function UserProfile() {
             setMessage(errorJsx);
         });
     }, []);
+
+    const handleAddSmsClicked = () => {
+        history.push('/me/enroll-sms');
+    }
 
     const handleCurrentClicked = (currentScreen) => {
         setCurrentScreen(currentScreen);
@@ -152,12 +163,21 @@ function UserProfile() {
                                 }
                                 { 
                                     <CredentialSet>
-                                        <CredentialLabel>SMS:</CredentialLabel> <CredentialValue>{ credential?.sms || 'not set' }</CredentialValue>
+                                        <CredentialLabel>SMS:</CredentialLabel>
+                                        <CredentialValue>
+                                            { 
+                                                credential?.sms 
+                                                || 
+                                                <>
+                                                    not set <SmallButton onClick={handleAddSmsClicked}>Add</SmallButton>
+                                                </>
+                                            }
+                                        </CredentialValue>
                                     </CredentialSet>
                                 }
                                 { 
                                     <CredentialSet>
-                                        <CredentialLabel>Device:</CredentialLabel> <CredentialValue>{ credential?.device || 'not set' }</CredentialValue>
+                                        <CredentialLabel>Device:</CredentialLabel> <CredentialValue>{ credential?.device || <>not set <SmallButton disabled={true}>Add</SmallButton></>}</CredentialValue>
                                     </CredentialSet>
                                 }
                             </CredentialSetContainer>
