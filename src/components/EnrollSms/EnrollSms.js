@@ -51,6 +51,13 @@ const supportedAreaCodes = [
     867, // yc
 ];
 
+const SmallButton = styled.button`
+    border: 1px solid black;
+    background-color: white;
+    padding: 4px 16px;
+    font-size: 0.8rem;
+`;
+
 const NextButton = styled.button`
   border: 1px solid black;
   background-color: white;
@@ -68,6 +75,9 @@ const EnrollSmsContainer = styled.div`
 
 const MainContent = styled.div`
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 `;
 
 const Content = styled.div`
@@ -105,7 +115,7 @@ function EnrollSms() {
             setIsLoading(false);
         }).catch((error) => {
             setIsLoading(false);
-            
+
             const errorJsx = 
             <>
                 { error.message}<br/>
@@ -178,9 +188,9 @@ function EnrollSms() {
         return (
             <>
                 <Content>
-                    <div>
+                    <Content>
                         We sent an SMS to {newSms}, please enter the code specified.
-                    </div>
+                    </Content>
 
                     <Content>
                         <OTPInput
@@ -215,27 +225,30 @@ function EnrollSms() {
         }
 
         const messageJsx = credential?.sms 
-        ? <div>Looks like you're already enrolled in SMS.<br/><br/>You can change your primary SMS number by entering it below:</div>
-        : <div>Looks like we need to set you up with an SMS number.</div>
+        ? <Content>Looks like you're already enrolled in SMS.<br/><br/>You can change your primary SMS number by entering it below:</Content>
+        : <Content>Looks like we need to set you up with an SMS number.</Content>
 
         const [isSmsValid, invalidMessage ] = validateSms(newSms);
 
         return (
             <>
-                <Content>
+                <div>
                     { messageJsx }
-                </Content>
+                </div>
 
-                <Content>
-                    <OTPInput
-                        value={newSms}
-                        onChange={smsChanged}
-                        autoFocus
-                        OTPLength={10}
-                        otpType="number"
-                        disabled={false}
-                    />
-                </Content>
+                { 
+                !isLoading && 
+                    <Content>
+                        <OTPInput
+                            value={newSms}
+                            onChange={smsChanged}
+                            autoFocus
+                            OTPLength={10}
+                            otpType="number"
+                            disabled={false}
+                        />
+                    </Content>
+                }
 
                 <Content>
                     { 
@@ -289,9 +302,11 @@ function EnrollSms() {
                             { user?.firstName } { user?.lastName }
                         </Content>
 
+                        { message && 
                         <Content>
                             { message }
                         </Content>
+                        }
 
                         <Content>
                             {
@@ -308,9 +323,11 @@ function EnrollSms() {
                         { user?.firstName } { user?.lastName }
                     </Content>
 
-                    <Content>
-                        { message }
-                    </Content>
+                    { message && 
+                        <Content>
+                            { message }
+                        </Content>
+                    }
 
                     <Content>
                         {
@@ -326,6 +343,9 @@ function EnrollSms() {
         <EnrollSmsContainer>
             <MainContent>
                 { renderCurrentScreen(currentScreen) }
+                <SmallButton onClick={() => history.push('/me')}>
+                    Go back
+                </SmallButton>
             </MainContent>
         </EnrollSmsContainer>
     );

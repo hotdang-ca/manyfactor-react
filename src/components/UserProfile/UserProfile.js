@@ -187,7 +187,7 @@ function UserProfile() {
                                                     not set 
                                                 </>
                                             }
-                                            &nbsp;<SmallButton onClick={() => {}}>{credential?.device ? 'Change' : 'Add' }</SmallButton>
+                                            &nbsp;<SmallButton disabled={true} onClick={() => {}}>{credential?.device ? 'Change' : 'Add' }</SmallButton>
                                         </CredentialValue>
                                     </CredentialSet>
                                 }
