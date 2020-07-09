@@ -1,0 +1,29 @@
+import { REDIRECTS_MENU, DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU } from "../components/UserProfile/ProfileSideBar";
+
+export const formatSms = (sms) => {
+    if (!sms || !sms.length === 10) {
+        return sms;
+    }
+
+    // TODO: use Regex instead
+    const areaCode = sms.substr(0, 3);
+    const exchange = sms.substr(3, 3);
+    const subscriber = sms.substr(6, 4);
+
+    return `${areaCode}-${exchange}-${subscriber}`;
+}
+
+export const nameForCurrentScreen = (currentScreen) => {
+    switch (currentScreen) {
+        case REDIRECTS_MENU:
+            return 'Redirects';
+        case DETAILS_MENU:
+            return 'User Profile';
+        case FACTORS_MENU:
+            return 'Factors';
+        case LOGOUT_MENU:
+            return 'Sign Out';
+        default:
+            return 'Manyfactor.io';
+    }
+}

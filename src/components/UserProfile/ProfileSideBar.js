@@ -29,6 +29,7 @@ const MenuItem = styled.button`
 `;
 
 export const FACTORS_MENU = 'factors';
+export const REDIRECTS_MENU = 'redirects';
 export const DETAILS_MENU = 'userDetails';
 export const LOGOUT_MENU = 'logout';
 
@@ -50,6 +51,11 @@ function ProfileSideBar(props) {
         props.onCurrentClicked(LOGOUT_MENU);
     }
 
+    const handleRedirectsClicked = () => {
+        setCurrent(REDIRECTS_MENU);
+        props.onCurrentClicked(REDIRECTS_MENU);
+    }
+
     return (
         <SideBarContainer>
             <h2>Manyfactor.io</h2>
@@ -64,7 +70,14 @@ function ProfileSideBar(props) {
                 active={current === FACTORS_MENU}
                 onClick={handleFactorsClicked}
             >
-                Factors
+                Multifactor
+            </MenuItem>
+
+            <MenuItem
+                active={current === REDIRECTS_MENU}
+                onClick={handleRedirectsClicked}
+            >
+                Redirects
             </MenuItem>
 
             <MenuItem

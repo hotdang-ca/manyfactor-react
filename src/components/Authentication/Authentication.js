@@ -262,6 +262,10 @@ function Authentication() {
             <NextButton onClick={() => history.push('/me')}>Go to Your Profile</NextButton>
           </Container>
         );
+      default:
+        return (
+          <>Not sure...</>
+        );
     }
   }
 

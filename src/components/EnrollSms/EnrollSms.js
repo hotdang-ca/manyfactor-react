@@ -5,6 +5,7 @@ import OTPInput from 'otp-input-react';
 
 import { TokenController } from '../../utils/cachedAssets';
 import { UserController, CredentialsController, ChallengeController, AuthController } from '../../utils/apiProxy';
+import { SmallButton } from '../CommonStyles';
 
 const supportedAreaCodes = [
     306, // sk
@@ -50,13 +51,6 @@ const supportedAreaCodes = [
     709,
     867, // yc
 ];
-
-const SmallButton = styled.button`
-    border: 1px solid black;
-    background-color: white;
-    padding: 4px 16px;
-    font-size: 0.8rem;
-`;
 
 const NextButton = styled.button`
   border: 1px solid black;
