@@ -31,7 +31,7 @@ function UserProfileScreen(props) {
                     </div>
 
                     <div>
-                        <h2>Token:</h2>
+                        <h3>Token:</h3>
                         <CodeArea>{token}</CodeArea>
                     </div>
                 </>

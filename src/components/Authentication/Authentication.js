@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import OTPInput from 'otp-input-react';
-import { AuthController, ChallengeController } from '../../utils/apiProxy';
 import { useHistory } from 'react-router-dom';
-import { TokenController } from '../../utils/cachedAssets';
 
-const AppBody = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-`;
+import { AuthController, ChallengeController } from '../../utils/apiProxy';
+import { TokenController } from '../../utils/cachedAssets';
+import { LargeButton, PaddedContainer, CenteredContainer, Input, ChromelessButton, ErrorMessage } from '../CommonStyles';
 
 const AppHeader = styled.h1`
   font-size: ${props => props.secondary ? '1.4rem' : '2rem'};
@@ -24,29 +20,6 @@ const AppHeader = styled.h1`
     padding: 16px;`}
 `;
 
-const PaddedDiv = styled.div`
-  margin: 16px auto;
-  padding: 16px;
-`;
-
-const EmailInput = styled.input`
-  padding: 16px;
-  width: 50vw;
-`;
-
-const NameInput = styled.input`
-  padding: 16px;
-  width: 50vw;
-`;
-
-const NextButton = styled.button`
-  border: 1px solid black;
-  background-color: white;
-  width: 250px;
-  padding: 16px;
-  font-size: 1.4rem;
-`;
-
 const Form = styled.form`
   display: flex;
   flex-direction: column;
@@ -55,27 +28,6 @@ const Form = styled.form`
   > * {
     margin: 8px auto;
   }
-`;
-
-const ChromelessButton = styled.button`
-  border: none;
-  background-color: rgba(0,0,0,0);
-  padding: 0;
-  color: #319dfb;
-  font-size: 1rem;
-`;
-
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-`;
-
-const ErrorMessage = styled.div`
-  margin: 16px;
-  padding: 16px;
-  background-color: #770000;
-  color: white;
 `;
 
 function Authentication() {
@@ -167,16 +119,16 @@ function Authentication() {
       case 0:
         return (
           <Form onSubmit={handleEmailSignin}>
-            <EmailInput type="email" placeholder="your email address" onChange={(e) => setEmail(e.target.value)} />
+            <Input type="email" placeholder="your email address" onChange={(e) => setEmail(e.target.value)} />
             
             {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
 
-            <NextButton type="submit">Next</NextButton>
+            <LargeButton type="submit">Next</LargeButton>
           </Form>
         )
       case 1:
         return (
-          <Container>
+          <CenteredContainer>
             <p>A 6-digit token has been sent to {email}. Check your email, and input the code below.</p>
             
             <Form onSubmit={validateOtp}>
@@ -191,23 +143,23 @@ function Authentication() {
 
               { errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
 
-              <NextButton
+              <LargeButton
                 type="button"
                 onClick={validateOtp}
                 disabled={!canSubmitChallenge}
               >
                 Validate
-              </NextButton>
+              </LargeButton>
             </Form>
-          </Container>
+          </CenteredContainer>
         );
       case 2:
         return (
-          <Container>
+          <CenteredContainer>
             <h2>Looks like you're all good!</h2>
             <p>We should send some instructions here on adding another factor.</p>
-            <NextButton onClick={() => history.push('/me')}>Go to Your Profile</NextButton>
-          </Container>
+            <LargeButton onClick={() => history.push('/me')}>Go to Your Profile</LargeButton>
+          </CenteredContainer>
         );        
       default:
         return (<div>What?</div>);
@@ -219,18 +171,18 @@ function Authentication() {
       case 0:
         return (
           <Form onSubmit={handleEmailSubmit}>
-            <NameInput type="text" placeholder="your first name" onChange={(e) => setFirstName(e.target.value)} />
-            <NameInput type="text" placeholder="your last name" onChange={(e) => setLastName(e.target.value)} />
-            <EmailInput type="email" placeholder="your email address" onChange={(e) => setEmail(e.target.value)} />
+            <Input type="text" placeholder="your first name" onChange={(e) => setFirstName(e.target.value)} />
+            <Input type="text" placeholder="your last name" onChange={(e) => setLastName(e.target.value)} />
+            <Input type="email" placeholder="your email address" onChange={(e) => setEmail(e.target.value)} />
             
             {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
 
-            <NextButton type="submit">Next</NextButton>
+            <LargeButton type="submit">Next</LargeButton>
           </Form>
         );
       case 1:
         return (
-          <Container>
+          <CenteredContainer>
             <p>A 6-digit token has been sent to {email}. Check your email, and input the code below.</p>
             
             <Form onSubmit={validateOtp}>
@@ -244,23 +196,23 @@ function Authentication() {
               />
 
               { errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
-              <NextButton
+              <LargeButton
                 type="button"
                 onClick={validateOtp}
                 disabled={!canSubmitChallenge}
               >
                 Validate
-              </NextButton>
+              </LargeButton>
             </Form>
-          </Container>
+          </CenteredContainer>
         );
       case 2:
         return (
-          <Container>
+          <CenteredContainer>
             <h2>Looks like you're all good!</h2>
             <p>We should send some instructions here on adding another factor.</p>
-            <NextButton onClick={() => history.push('/me')}>Go to Your Profile</NextButton>
-          </Container>
+            <LargeButton onClick={() => history.push('/me')}>Go to Your Profile</LargeButton>
+          </CenteredContainer>
         );
       default:
         return (
@@ -271,7 +223,7 @@ function Authentication() {
 
   const renderLoading = () => {
     return (
-      <PaddedDiv>{loadingMessage || 'Loading...'}</PaddedDiv>
+      <PaddedContainer>{loadingMessage || 'Loading...'}</PaddedContainer>
     );
   }
 
@@ -312,9 +264,8 @@ function Authentication() {
   }
 
   return (
-    <AppBody>
+    <CenteredContainer>
       <AppHeader>Manyfactor.io</AppHeader>
-      <AppHeader secondary>BETA</AppHeader>
 
       <h2>{ shouldLogin ? 'Log In' : 'Sign Up'}</h2>
 
@@ -337,17 +288,17 @@ function Authentication() {
         isSignedIn
         ? null
         : (
-            <PaddedDiv>
+            <PaddedContainer>
             { 
               shouldLogin
               ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create one</ChromelessButton>.</div>)
               : (<div>Already have an account? <ChromelessButton type="button" onClick={() => setShouldLogin(true)}>Login instead</ChromelessButton>.</div>)
             }  
-          </PaddedDiv>
+          </PaddedContainer>
         )
       }
       
-    </AppBody>
+    </CenteredContainer>
   );
 }
 

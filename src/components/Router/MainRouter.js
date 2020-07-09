@@ -5,12 +5,7 @@ import styled from 'styled-components';
 import Authentication from '../Authentication/Authentication';
 import UserProfile from '../UserProfile/UserProfile';
 import EnrollSms from '../EnrollSms/EnrollSms';
-
-const CenteredContainer = styled.div`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-`;
+import FrontEnd from '../FrontEnd/FrontEnd';
 
 function MainRouter() {
     return (
@@ -27,12 +22,7 @@ function MainRouter() {
                 </Route>
                 
                 <Route path="/">
-                    <CenteredContainer>
-                        <h1>Multifactor.io</h1>
-                        <div>
-                            Won't you <Link to="/auth">Signup?</Link>
-                        </div>
-                    </CenteredContainer>
+                    <FrontEnd />
                 </Route>
             </Switch>
         </BrowserRouter>

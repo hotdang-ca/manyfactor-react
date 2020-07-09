@@ -5,7 +5,7 @@ import OTPInput from 'otp-input-react';
 
 import { TokenController } from '../../utils/cachedAssets';
 import { UserController, CredentialsController, ChallengeController, AuthController } from '../../utils/apiProxy';
-import { SmallButton } from '../CommonStyles';
+import { SmallButton, LargeButton } from '../CommonStyles';
 
 const supportedAreaCodes = [
     306, // sk
@@ -51,14 +51,6 @@ const supportedAreaCodes = [
     709,
     867, // yc
 ];
-
-const NextButton = styled.button`
-  border: 1px solid black;
-  background-color: white;
-  width: 250px;
-  padding: 16px;
-  font-size: 1.4rem;
-`;
 
 const EnrollSmsContainer = styled.div`
     display: flex;
@@ -200,12 +192,12 @@ function EnrollSms() {
                     <Content>
                         {
                             verifyCode?.length === 6 &&
-                            <NextButton
+                            <LargeButton
                                 disabled={isLoading}
                                 onClick={handleVerifyCodeClicked}
                             >
                                 Verify
-                            </NextButton>
+                            </LargeButton>
                         }
                     </Content>
                 </Content>
@@ -251,12 +243,12 @@ function EnrollSms() {
                         <>
                             Looks good! Let's Validate!
                             <Content>
-                                <NextButton 
+                                <LargeButton 
                                     disabled={isLoading}
                                     onClick={sendSmsValidation}
                                 >
                                     Validate
-                                </NextButton>
+                                </LargeButton>
                             </Content>
                         </>
                         : <>{ invalidMessage }</>
@@ -282,9 +274,9 @@ function EnrollSms() {
                         </Content>
 
                         <Content>
-                            <NextButton onClick={() => history.push('/me')}>
+                            <LargeButton onClick={() => history.push('/me')}>
                                 Back to Profile
-                            </NextButton>
+                            </LargeButton>
                         </Content>
                     </>
                 );

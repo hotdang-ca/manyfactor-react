@@ -1,6 +1,6 @@
 import React from 'react';
 import { nameForCurrentScreen } from '../../utils/stringHelpers';
-import { NextButton } from '../CommonStyles';
+import { LargeButton } from '../CommonStyles';
 
 function SignoutScreen(props) {
     const { currentScreen, handleSignoutClicked } = props;
@@ -14,11 +14,11 @@ function SignoutScreen(props) {
                 Are you sure you want to sign out?
             </div>
             <div>
-                <NextButton
+                <LargeButton
                     onClick={handleSignoutClicked}
                 >
                     Sign Out
-                </NextButton>
+                </LargeButton>
             </div>
         </>
     )
