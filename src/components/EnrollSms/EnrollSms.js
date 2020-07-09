@@ -96,14 +96,16 @@ function EnrollSms() {
             history.push('/');
         }
 
-        setIsLoading(true);
+        setMessage('Getting things ready...');
         UserController.fetchUserDetails(token).then((result) => {
+            setMessage(null);
             setToken(token);
             setUser(result.user);
             setCredential(result.user.credential);
             setIsLoading(false);
         }).catch((error) => {
             setIsLoading(false);
+            
             const errorJsx = 
             <>
                 { error.message}<br/>
@@ -141,14 +143,12 @@ function EnrollSms() {
     }
 
     const sendSmsValidation = () => {
+        setMessage('Requesting a challenge...');
         setIsLoading(true);
-        setMessage('Setting things up...');
-
-        // can we do a challege BEFORE we save the sms to our account?
         ChallengeController.newSms(newSms, user.id).then((result) => {
-            console.log('result', result);
+            setMessage(null);
+            setIsLoading(false);
             setCurrentScreen('verifySms');
-            // set verify screen
         });
     }
 
@@ -158,14 +158,15 @@ function EnrollSms() {
 
     const handleVerifyCodeClicked = () => {
         setMessage('Verifying code...');
+        setIsLoading(true);
         ChallengeController.validate(verifyCode, newSms, user.id).then(([result, token]) => {
-            console.log('result', result);
+
             TokenController.storeToken(token);
-            setMessage('Saving factor...');
+            setMessage('Saving factor to profile...');
+
             CredentialsController.update(TokenController.fetchToken(), credential, { sms: newSms }).then((response) => {
-                console.log('response', response);
                 setIsLoading(false);
-                setCurrentScreen('done');                
+                setCurrentScreen('done');
             }).catch((error) => {
                 setIsLoading(false);
                 setMessage('There was a problem.');
@@ -181,23 +182,28 @@ function EnrollSms() {
                         We sent an SMS to {newSms}, please enter the code specified.
                     </div>
 
-                    <OTPInput
-                        value={verifyCode}
-                        onChange={handleVerifyCodeChanged}
-                        autoFocus
-                        OTPLength={6}
-                        otpType="number"
-                        disabled={false}
-                    />
+                    <Content>
+                        <OTPInput
+                            value={verifyCode}
+                            onChange={handleVerifyCodeChanged}
+                            autoFocus
+                            OTPLength={6}
+                            otpType="number"
+                            disabled={false}
+                        />
+                    </Content>
 
-                    {
-                        verifyCode?.length === 6 &&
-                        <NextButton
-                            onClick={handleVerifyCodeClicked}
-                        >
-                            Verify
-                        </NextButton>
-                    }
+                    <Content>
+                        {
+                            verifyCode?.length === 6 &&
+                            <NextButton
+                                disabled={isLoading}
+                                onClick={handleVerifyCodeClicked}
+                            >
+                                Verify
+                            </NextButton>
+                        }
+                    </Content>
                 </Content>
             </>
         )
@@ -209,14 +215,16 @@ function EnrollSms() {
         }
 
         const messageJsx = credential?.sms 
-        ? <div>Looks like you're already enrolled in SMS. Do you want to change your primary SMS number?</div>
+        ? <div>Looks like you're already enrolled in SMS.<br/><br/>You can change your primary SMS number by entering it below:</div>
         : <div>Looks like we need to set you up with an SMS number.</div>
 
         const [isSmsValid, invalidMessage ] = validateSms(newSms);
 
         return (
             <>
-                { messageJsx }
+                <Content>
+                    { messageJsx }
+                </Content>
 
                 <Content>
                     <OTPInput
@@ -235,9 +243,14 @@ function EnrollSms() {
                         ? 
                         <>
                             Looks good! Let's Validate!
-                            <NextButton onClick={sendSmsValidation}>
-                                Validate
-                            </NextButton>
+                            <Content>
+                                <NextButton 
+                                    disabled={isLoading}
+                                    onClick={sendSmsValidation}
+                                >
+                                    Validate
+                                </NextButton>
+                            </Content>
                         </>
                         : <>{ invalidMessage }</>
                     }
@@ -275,9 +288,11 @@ function EnrollSms() {
                             <h2>Enroll in SMS Authentication</h2>
                             { user?.firstName } { user?.lastName }
                         </Content>
+
                         <Content>
-                            { isLoading ? 'Loading...' : message }
+                            { message }
                         </Content>
+
                         <Content>
                             {
                                 renderCredentialVerify()
@@ -292,9 +307,11 @@ function EnrollSms() {
                         <h2>Enroll in SMS Authentication</h2>
                         { user?.firstName } { user?.lastName }
                     </Content>
+
                     <Content>
-                        { isLoading ? 'Loading...' : message }
+                        { message }
                     </Content>
+
                     <Content>
                         {
                             renderCredentialPrompt()
@@ -304,6 +321,7 @@ function EnrollSms() {
                 )
         }
     }
+
     return (
         <EnrollSmsContainer>
             <MainContent>
