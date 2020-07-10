@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useHistory } from 'react-router-dom';
 
-import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU } from './ProfileSideBar';
+import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU, AUTHENTICATOR_MENU } from './ProfileSideBar';
 import FactorsScreen from './FactorsScreen';
 import RedirectsScreen from './RedirectsScreen';
 import DetailsScreen from './UserProfileScreen';
@@ -72,13 +72,24 @@ function UserProfile() {
 
     const renderCurrentScreen = (currentScreen) => {
         switch (currentScreen) {
+            case AUTHENTICATOR_MENU:
+                return (
+                    <>
+                        <h2>Cloud Authenticator</h2>
+                        <p>This is where your cloud authenticator lives, providing TOTP authentication, with safe backup in the cloud</p>
+                        <p>As you can see, we're not quite set up yet.</p>
+                    </>
+                );
             case REDIRECTS_MENU:
                 return (
-                    <RedirectsScreen
-                        isLoading={isLoading}
-                        currentScreen={currentScreen}
-                        message={message}
-                    />
+                    <>
+                        <RedirectsScreen
+                            isLoading={isLoading}
+                            currentScreen={currentScreen}
+                            message={message}
+                        />
+                        <p>As you can see, we're not quite set up yet.</p>
+                    </>
                 );
 
             case DETAILS_MENU:

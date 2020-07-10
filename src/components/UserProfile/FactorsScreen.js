@@ -33,7 +33,8 @@ function FactorsScreen(props) {
             </div>
 
             <div>
-                <p>This is the multifactor accounts page. Here, you can see the different accounts you can manage, and which ones are used for authentication on Manyfactor.io, as well as which are used for redirects.</p>
+                <p>This is the multifactor accounts page.</p>
+                <p>Here, you can see the different accounts you can manage, and which ones are used for authentication on Manyfactor.io, as well as which are used for redirects.</p>
             </div>
 
             <div>

@@ -32,6 +32,8 @@ export const FACTORS_MENU = 'factors';
 export const REDIRECTS_MENU = 'redirects';
 export const DETAILS_MENU = 'userDetails';
 export const LOGOUT_MENU = 'logout';
+export const AUTHENTICATOR_MENU = 'authenticator';
+
 
 function ProfileSideBar(props) {
     const [ current, setCurrent ] = useState(DETAILS_MENU);
@@ -56,6 +58,11 @@ function ProfileSideBar(props) {
         props.onCurrentClicked(REDIRECTS_MENU);
     }
 
+    const handleAuthenticatorClicked = () => {
+        setCurrent(AUTHENTICATOR_MENU);
+        props.onCurrentClicked(AUTHENTICATOR_MENU);
+    }
+
     return (
         <SideBarContainer>
             <h2>Manyfactor.io</h2>
@@ -71,6 +78,13 @@ function ProfileSideBar(props) {
                 onClick={handleFactorsClicked}
             >
                 Multifactor
+            </MenuItem>
+
+            <MenuItem
+                active={current === AUTHENTICATOR_MENU}
+                onClick={handleAuthenticatorClicked}
+            >
+                Cloud Authenticator
             </MenuItem>
 
             <MenuItem
