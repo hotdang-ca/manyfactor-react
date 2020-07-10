@@ -6,7 +6,7 @@ import styled from 'styled-components';
 export const LargeButton = styled.button`
   border: 1px solid black;
   background-color: white;
-  width: 250px;
+  min-width: 250px;
   padding: 16px;
   font-size: 1.4rem;
 `;
@@ -56,6 +56,49 @@ export const PaddedContainer = styled.div`
 export const Input = styled.input`
   padding: 16px;
   width: 50vw;
+`;
+
+/**
+ * Large text to separate two blocks
+ */
+export const LargeBlockText = styled.div`
+  font-size: 4rem;
+`;
+
+/**
+ * A container for a row of elements
+ */
+export const FlexRow = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+`;
+
+/**
+ * Standard full-width DIV
+ */
+export const FullWidthDiv = styled.div`
+  width: 100%;
+  text-align: center;
+`;
+
+/**
+ * Full width Div, but with some standard padding
+ */
+export const PaddedFullWidthDiv = styled.div`
+  width: 100%;
+  margin: 0 8px;
+  padding: 8px;
+  text-align: center;
+`;
+
+/**
+ * Our nice styled select
+ */
+export const StyledSelect = styled.select`
+  width: 100%;
+  height: 2rem;
 `;
 
 /**

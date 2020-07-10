@@ -4,9 +4,9 @@ import { useHistory } from 'react-router-dom';
 
 import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU, AUTHENTICATOR_MENU } from './ProfileSideBar';
 import FactorsScreen from './FactorsScreen';
-import RedirectsScreen from './RedirectsScreen';
-import DetailsScreen from './UserProfileScreen';
 import SignoutScreen from './SignoutScreen';
+
+import RedirectsScreen from '../Redirects/RedirectsScreen';
 
 import { TokenController } from '../../utils/cachedAssets';
 import { UserController } from '../../utils/apiProxy';
@@ -87,6 +87,7 @@ function UserProfile() {
                             isLoading={isLoading}
                             currentScreen={currentScreen}
                             message={message}
+                            credential={credential}
                         />
                         <p>As you can see, we're not quite set up yet.</p>
                     </>
