@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import randomWords from 'random-words';
+import { useHistory } from 'react-router-dom';
 
 import {
     LargeButton,
@@ -10,9 +11,11 @@ import {
     StyledSelect,
     Form,
     Input,
+    PaddedFullWidthDiv,
 } from '../CommonStyles';
 
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
+import { RedirectsController } from '../../utils/apiProxy';
 
 const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
@@ -26,6 +29,9 @@ function RedirectsScreen(props) {
     const [ sourceType, setSourceType ] = useState(null);
     const [ destinationType, setDestinationType ] = useState(null);
     const [ fee, setFee ] = useState(null);
+    const [ isSaving, setIsSaving ] = useState(false);
+
+    const history = useHistory();
 
     const handleSelectRedirectTypesClicked = () => {
         setCurrentStep('selectSourceSettings');
@@ -48,14 +54,19 @@ function RedirectsScreen(props) {
         setCurrentStep('review');
     }
 
-    const saveRedirectSettingsClicked = () => {
-        const payload = {
+    const handleSaveRedirectClicked = () => {
+        setIsSaving(true);
+
+        RedirectsController.add({
             source,
             destination,
             destinationType,
             sourceType,
-        };
-        console.log('payload', payload);
+        }, props.user.id).then((newRedirect) => {
+            console.log(newRedirect);
+            setIsSaving(false);
+            setCurrentStep('done');
+        });
     }
 
     const handleDestinationChanged = (e) => {
@@ -95,8 +106,64 @@ function RedirectsScreen(props) {
         return destinationType;
     }
 
+    const handleDoneClicked = () => {
+        props.onDoneClicked();
+    }
+
+    const renderRedirectHome = () => {
+        const { redirects } = props;
+        if (!redirects) {
+            return null;
+        }
+
+        const redirectsJsx = redirects.map((redirect) => {
+            const sourceJsx = redirect.sourceType === 'SMS' ? formatSms(redirect.source) : redirect.source;
+            const destinationJsx = redirect.destinationType === 'SMS' ? formatSms(redirect.destination) : redirect.destination;
+
+            return (
+                <FlexRow key={redirect.id}>
+                    <span>
+                        <strong>{sourceJsx}</strong>
+                    </span>
+                    <span>
+                        is being forwards to
+                    </span>
+                    <span>
+                        <strong>{destinationJsx}</strong>
+                    </span>
+                </FlexRow>
+            )
+        });
+
+        return (
+            <>
+            <PaddedContainer>
+                { redirectsJsx }
+            </PaddedContainer>
+            <LargeButton
+                onClick={ () => setCurrentStep('selectProvider') }
+            >
+                Add {redirects && redirects.length ? 'another' : 'your first' } redirect
+            </LargeButton>
+            </>
+        )
+    }
     const renderStep = (currentStep) => {
         switch (currentStep) {
+            case 'done':
+                return  (
+                    <>
+                        <h3>Done</h3>
+                        <PaddedContainer>
+                            <p>Your redirect is ready to use!</p>
+                            <LargeButton
+                                onClick={handleDoneClicked}
+                            >
+                                Back to Profile
+                            </LargeButton>
+                        </PaddedContainer>
+                    </>
+                )
             case 'review':
                 return (
                     <>
@@ -115,7 +182,8 @@ function RedirectsScreen(props) {
                                 </LargeButton>
 
                                 <LargeButton
-                                    onClick={saveRedirectSettingsClicked}
+                                    disabled={isSaving}
+                                    onClick={handleSaveRedirectClicked}
                                 >
                                     Save
                                 </LargeButton>
@@ -276,12 +344,7 @@ function RedirectsScreen(props) {
                 return (
                     <div>
                         { 
-                            !isLoading && 
-                            <LargeButton
-                                onClick={ () => setCurrentStep('selectProvider') }
-                            >
-                                Add your first redirect
-                            </LargeButton>
+                            !isLoading && renderRedirectHome()
                         }
                     </div>
                 );
@@ -298,11 +361,11 @@ function RedirectsScreen(props) {
             </div>
 
             <div>
-                { isLoading ? 'Loading...' : message }
+                { isLoading || props.isLoading ? 'Loading...' : message }
             </div>
 
             {
-                renderStep(currentStep)
+                props.isLoading ? null : renderStep(currentStep)
             }
         </>
     );

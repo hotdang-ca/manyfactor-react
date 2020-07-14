@@ -144,6 +144,7 @@ export const CredentialsController = {
             });
     }
 }
+
 export const AuthController = {
     signUp: (email, firstName, lastName) => {
         const options = {
@@ -267,6 +268,30 @@ export const UserController = {
             })
             .catch((error) => {
                 console.error(error);
+                throw new Error(error);
+            });
+    }
+}
+
+export const RedirectsController = {
+    // TODO: also require token
+    add: (payload, userId) => {
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+            body: JSON.stringify(payload),
+        };
+    
+        return fetch(`/api/users/${userId}/redirects`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                const { redirect } = parsedApiResponse;
+                if (redirect) {
+                    return redirect;
+                }
+                throw new Error('There was no response');
+            }).catch((error) => {
+                // not sure what error looks like yet
                 throw new Error(error);
             });
     }

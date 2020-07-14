@@ -67,35 +67,35 @@ function ProfileSideBar(props) {
         <SideBarContainer>
             <h2>Manyfactor.io</h2>
             <MenuItem
-                active={current === DETAILS_MENU}
+                active={current === DETAILS_MENU || props.current === DETAILS_MENU}
                 onClick={handleUserDetailsClicked}
             >
                 User Details
             </MenuItem>
 
             <MenuItem
-                active={current === FACTORS_MENU}
+                active={current === FACTORS_MENU || props.current === FACTORS_MENU}
                 onClick={handleFactorsClicked}
             >
                 Multifactor
             </MenuItem>
 
             <MenuItem
-                active={current === AUTHENTICATOR_MENU}
+                active={current === AUTHENTICATOR_MENU || props.current === AUTHENTICATOR_MENU}
                 onClick={handleAuthenticatorClicked}
             >
                 Cloud Authenticator
             </MenuItem>
 
             <MenuItem
-                active={current === REDIRECTS_MENU}
+                active={current === REDIRECTS_MENU || props.current === REDIRECTS_MENU}
                 onClick={handleRedirectsClicked}
             >
                 Redirects
             </MenuItem>
 
             <MenuItem
-                active={current === LOGOUT_MENU}
+                active={current === LOGOUT_MENU || props.current === LOGOUT_MENU}
                 onClick={handleLogoutClicked}
             >
                 Sign Out
