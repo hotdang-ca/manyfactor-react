@@ -96,6 +96,25 @@ function UserProfile() {
         });
     }
 
+    const handleUserUpdated = () => {
+        setIsLoading(true);
+        UserController.fetchUserDetails(token).then((result) => {
+            setUser(result.user);
+            setCredential(result.user.credential);
+            setRedirects(result.user.redirects);
+            setToken(token);
+            setIsLoading(false);
+        }).catch((error) => {
+            setIsLoading(false);
+            const errorJsx = 
+            <>
+                { error.message}<br/>
+                <button onClick={() => history.push('/auth')}>Log in again.</button>
+            </>
+
+            setMessage(errorJsx);
+        });
+    }
     const renderCurrentScreen = (currentScreen) => {
         switch (currentScreen) {
             case AUTHENTICATOR_MENU:
@@ -117,6 +136,7 @@ function UserProfile() {
                             user={user}
                             redirects={redirects}
                             onDoneClicked={handleRedirectAdded}
+                            onUserUpdated={handleUserUpdated}
                         />
                         <p>As you can see, we're not quite set up yet.</p>
                     </>

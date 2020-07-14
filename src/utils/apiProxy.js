@@ -294,5 +294,21 @@ export const RedirectsController = {
                 // not sure what error looks like yet
                 throw new Error(error);
             });
+    },
+
+    delete: (redirectsId, userId) => {
+        const options = {
+            method: 'delete',
+            headers: getHeaders(),
+        };
+    
+        return fetch(`/api/users/${userId}/redirects/${redirectsId}`, options)
+            .then((apiResponse) => '')
+            .then((_) => {
+                return;
+            }).catch((error) => {
+                // not sure what error looks like yet
+                throw new Error(error);
+            });
     }
 }

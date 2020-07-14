@@ -12,6 +12,7 @@ import {
     Form,
     Input,
     PaddedFullWidthDiv,
+    ChromelessButton,
 } from '../CommonStyles';
 
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
@@ -110,6 +111,14 @@ function RedirectsScreen(props) {
         props.onDoneClicked();
     }
 
+    const handleDeleteRedirect = (redirectId) => {
+        if (window.confirm('Are you sure you want to delete this?')) {
+            RedirectsController.delete(redirectId, props.user.id).then((_) => {
+                props.onUserUpdated();
+            });
+        }
+    }
+
     const renderRedirectHome = () => {
         const { redirects } = props;
         if (!redirects) {
@@ -122,15 +131,28 @@ function RedirectsScreen(props) {
 
             return (
                 <FlexRow key={redirect.id}>
-                    <span>
+                    <div style={{ width: '100%'}}>
                         <strong>{sourceJsx}</strong>
-                    </span>
-                    <span>
-                        is being forwards to
-                    </span>
-                    <span>
+                    </div>
+                    <div style={{ width: '50%'}}>
+                        is forwarded to
+                    </div>
+                    <div style={{ width: '100%'}}>
                         <strong>{destinationJsx}</strong>
-                    </span>
+                    </div>
+                    <div>
+                        <FlexRow>
+                            <ChromelessButton>
+                                update
+                            </ChromelessButton>
+                            &nbsp;|&nbsp;
+                            <ChromelessButton
+                                onClick={() => handleDeleteRedirect(redirect.id)}
+                            >
+                                delete
+                            </ChromelessButton>
+                        </FlexRow>
+                    </div>
                 </FlexRow>
             )
         });
