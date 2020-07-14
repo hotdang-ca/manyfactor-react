@@ -5,7 +5,7 @@ import { useHistory } from 'react-router-dom';
 
 import { AuthController, ChallengeController } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
-import { LargeButton, PaddedContainer, CenteredContainer, Input, ChromelessButton, ErrorMessage } from '../CommonStyles';
+import { Form, LargeButton, PaddedContainer, CenteredContainer, Input, ChromelessButton, ErrorMessage } from '../CommonStyles';
 
 const AppHeader = styled.h1`
   font-size: ${props => props.secondary ? '1.4rem' : '2rem'};
@@ -18,16 +18,6 @@ const AppHeader = styled.h1`
     width: 100%;
     text-align: center;
     padding: 16px;`}
-`;
-
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  > * {
-    margin: 8px auto;
-  }
 `;
 
 function Authentication() {

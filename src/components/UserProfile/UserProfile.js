@@ -4,9 +4,9 @@ import { useHistory } from 'react-router-dom';
 
 import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU, AUTHENTICATOR_MENU } from './ProfileSideBar';
 import FactorsScreen from './FactorsScreen';
-import RedirectsScreen from './RedirectsScreen';
-import DetailsScreen from './UserProfileScreen';
 import SignoutScreen from './SignoutScreen';
+
+import RedirectsScreen from '../Redirects/RedirectsScreen';
 
 import { TokenController } from '../../utils/cachedAssets';
 import { UserController } from '../../utils/apiProxy';
@@ -30,6 +30,7 @@ function UserProfile() {
     const [ message, setMessage ] = useState(null);
     const [ isLoading, setIsLoading ] = useState(false);
     const [ credential, setCredential ] = useState(null);
+    const [ redirects, setRedirects ] = useState(null);
 
     const history = useHistory();
 
@@ -41,9 +42,10 @@ function UserProfile() {
 
         setIsLoading(true);
         UserController.fetchUserDetails(token).then((result) => {
-            setToken(token);
             setUser(result.user);
             setCredential(result.user.credential);
+            setRedirects(result.user.redirects);
+            setToken(token);
             setIsLoading(false);
         }).catch((error) => {
             setIsLoading(false);
@@ -70,6 +72,49 @@ function UserProfile() {
         history.push('/');
     }
 
+    const handleRedirectAdded = () => {
+        setIsLoading(true);
+
+        UserController.fetchUserDetails(token).then((result) => {
+            setUser(result.user);
+            setCredential(result.user.credential);
+            setRedirects(result.user.redirects);
+            setToken(token);
+            setIsLoading(false);
+
+            setCurrentScreen(DETAILS_MENU);
+        }).catch((error) => {
+            setIsLoading(false);
+            const errorJsx = 
+            <>
+                { error.message}<br/>
+                <button onClick={() => history.push('/auth')}>Log in again.</button>
+            </>
+
+            setMessage(errorJsx);
+            setCurrentScreen(DETAILS_MENU);
+        });
+    }
+
+    const handleUserUpdated = () => {
+        setIsLoading(true);
+        UserController.fetchUserDetails(token).then((result) => {
+            setUser(result.user);
+            setCredential(result.user.credential);
+            setRedirects(result.user.redirects);
+            setToken(token);
+            setIsLoading(false);
+        }).catch((error) => {
+            setIsLoading(false);
+            const errorJsx = 
+            <>
+                { error.message}<br/>
+                <button onClick={() => history.push('/auth')}>Log in again.</button>
+            </>
+
+            setMessage(errorJsx);
+        });
+    }
     const renderCurrentScreen = (currentScreen) => {
         switch (currentScreen) {
             case AUTHENTICATOR_MENU:
@@ -87,6 +132,11 @@ function UserProfile() {
                             isLoading={isLoading}
                             currentScreen={currentScreen}
                             message={message}
+                            credential={credential}
+                            user={user}
+                            redirects={redirects}
+                            onDoneClicked={handleRedirectAdded}
+                            onUserUpdated={handleUserUpdated}
                         />
                         <p>As you can see, we're not quite set up yet.</p>
                     </>
@@ -126,6 +176,7 @@ function UserProfile() {
         <UserProfileContainer>
             <ProfileSideBar
                 onCurrentClicked={handleCurrentClicked}
+                currentScreen={currentScreen}
             />
 
             <MainContent>
