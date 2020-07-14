@@ -1,16 +1,211 @@
 import React, { useState } from 'react';
-import { LargeButton, PaddedContainer, LargeBlockText, FlexRow, FullWidthDiv, StyledSelect } from '../CommonStyles';
+import randomWords from 'random-words';
+
+import {
+    LargeButton,
+    PaddedContainer,
+    LargeBlockText,
+    FlexRow,
+    FullWidthDiv,
+    StyledSelect,
+    Form,
+    Input,
+} from '../CommonStyles';
 
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
+
+const SOURCE_EMAIL = 'email-challenge';
+const SOURCE_SMS = 'sms-challenge';
 
 function RedirectsScreen(props) {
     const { isLoading, message, currentScreen, credential } = props;
     const [ currentStep, setCurrentStep ] = useState(null);
     const [ source, setSource ] = useState(null);
+    const [ sourceRegion, setSourceRegion ] = useState('any');
     const [ destination, setDestination] = useState(null);
+    const [ sourceType, setSourceType ] = useState(null);
+    const [ destinationType, setDestinationType ] = useState(null);
+    const [ fee, setFee ] = useState(null);
+
+    const handleSelectRedirectTypesClicked = () => {
+        setCurrentStep('selectSourceSettings');
+    }
+
+    const handleSelectSourceSMSClicked = () => {
+        setSource('3069922727');
+        setSourceType('SMS');
+        setCurrentStep('selectDestinationSettings');
+    }
+
+    const handleSelectSourceEmailClicked = () => {
+        const generatedEmail = `${randomWords(3).join('-')}@manyfactor.io`;
+        setSource(generatedEmail);
+        setSourceType('EMAIL');
+        setCurrentStep('selectDestinationSettings');
+    }
+
+    const handleSetDestinationClicked = () => {
+        setCurrentStep('review');
+    }
+
+    const saveRedirectSettingsClicked = () => {
+        const payload = {
+            source,
+            destination,
+            destinationType,
+            sourceType,
+        };
+        console.log('payload', payload);
+    }
+
+    const handleDestinationChanged = (e) => {
+        const { value } = e.target;
+        
+        if (value === credential?.sms) {
+            setDestinationType('SMS');
+            setDestination(credential.sms);
+        } else if (value === credential?.email) {
+            setDestinationType('EMAIL');
+            setDestination(credential.email);
+        } else if (value === 'EMAIL') {
+            setDestinationType('EMAIL');
+            setDestination(SOURCE_EMAIL);
+        } else if (value === 'SMS') {
+            setDestinationType('SMS');
+            setDestination(SOURCE_SMS);
+        }
+    }
+
+    const handleSourceChanged = (e) => {
+        const { value } = e.target;
+        // const type = value === SOURCE_EMAIL || value.indexOf('@') > -1 ? 'EMAIL' : 'SMS';
+        // setSource(e.target.value);
+        setSourceType(value);
+    }
+
+    const valueForDestination = () => {
+        if (credential) {
+            if (destination === credential?.email) {
+                return credential?.email;
+            } else if (destination === credential?.sms) {
+                return credential?.sms;
+            }
+        }
+
+        return destinationType;
+    }
 
     const renderStep = (currentStep) => {
         switch (currentStep) {
+            case 'review':
+                return (
+                    <>
+                        <h3>
+                            Review your Redirect
+                        </h3>
+                        <PaddedContainer>
+                            <p>You have chosen an incoming {sourceType} 2FA request that will be delivered to <strong>{(sourceType === 'EMAIL' ? source : formatSms(source))}</strong>.</p>
+                            <p>We will redirect that message to your {destinationType} at <strong>{(destinationType === 'EMAIL' ? destination : formatSms(destination))}</strong>.</p>
+                            <p>There will be a fee of <strong>${fee || '0.00'}</strong></p>
+                        </PaddedContainer>
+                        <PaddedContainer>
+                            <FlexRow>
+                                <LargeButton onClick={() => setCurrentStep('selectDestinationSettings')}>
+                                    Back
+                                </LargeButton>
+
+                                <LargeButton
+                                    onClick={saveRedirectSettingsClicked}
+                                >
+                                    Save
+                                </LargeButton>
+                            </FlexRow>
+                        </PaddedContainer>
+                    </>
+                );
+            case 'selectDestinationSettings':
+                return (
+                    <>    
+                        <h3>Configure the destination</h3>
+                        <p>We will send incoming messages to <strong>{ (destinationType === 'SMS' ? formatSms(destination) : destination )|| <>the value below</>}</strong></p>
+
+                        <Form>
+                            <Input
+                                type="email"
+                                placeholder="your email address"
+                                onChange={(e) => setDestination(e.target.value)}
+                                value={destination === SOURCE_EMAIL ? '' : destination}
+                            />
+                        </Form>
+
+                        <PaddedContainer>
+                            <FlexRow>
+                                <LargeButton onClick={() => setCurrentStep('selectSourceSettings')}>
+                                    Back
+                                </LargeButton>
+
+                                <LargeButton
+                                    onClick={handleSetDestinationClicked}
+                                    disabled={destination === ''}
+                                >
+                                    Next
+                                </LargeButton>
+                            </FlexRow>
+                        </PaddedContainer>
+                    </>
+                )
+            case 'selectSourceSettings':
+                return (
+                    <>
+                        <h3>Configure the source</h3>
+                        <p>You have selected { sourceType } as the source.</p>
+                        
+                        { 
+                            sourceType === 'SMS' ?
+                            <>
+                                <PaddedContainer>
+                                    <p>Select a region:</p>
+                                    <StyledSelect disabled={true} onChange={(e) => setSourceRegion(e.target.value)}>
+                                        <option value="any">Doesn't matter</option>
+                                        <option value="ab">Alberta</option>
+                                        <option value="bc">British Columbia</option>
+                                        <option value="mb">Manitoba</option>
+                                        <option value="nb">New Brunswick</option>
+                                        <option value="nf">Newfoundland/Labrador</option>
+                                        <option value="ns">Nova Scotia</option>
+                                        <option value="nt">Nunavut</option>
+                                        <option value="on">Ontario</option>
+                                        <option value="qc">Quebec</option>
+                                        <option value="pe">Prince Edward Island</option>
+                                        <option value="sk">Saskatchewan</option>
+                                        <option value="yk">Yukon/North West Territories</option>
+                                    </StyledSelect>                                
+                                    <p>Actually, during the beta, we will use: <strong>{formatSms('3069922727')}</strong></p>
+                                </PaddedContainer>
+                            </>
+                            :
+                            <>
+                                <p>We will generate an email address for you.</p>
+                            </>
+                        }
+
+                        <PaddedContainer>
+                            <FlexRow>
+                                <LargeButton onClick={() => setCurrentStep('selectProvider')}>
+                                    Back
+                                </LargeButton>
+
+                                <LargeButton
+                                    onClick={sourceType === 'SMS' ? handleSelectSourceSMSClicked : handleSelectSourceEmailClicked}
+                                    disabled={!sourceRegion}
+                                >
+                                    Next
+                                </LargeButton>
+                            </FlexRow>
+                        </PaddedContainer>
+
+                    </>
+                )
             case 'selectProvider':
                 return (
                     <>
@@ -37,11 +232,12 @@ function RedirectsScreen(props) {
                             <FlexRow>
                                 <FullWidthDiv>
                                     <StyledSelect
-                                        onChange={(e) => setSource(e.target.value)}
+                                        onChange={handleSourceChanged}
+                                        value={sourceType}
                                     >
                                         <option value="">-- select --</option>
-                                        <option value="email-challenge">An Email 2FA Challenge</option>
-                                        <option value="sms-challenge">An SMS 2FA Challenge</option>
+                                        <option value={'EMAIL'}>An Email 2FA Challenge</option>
+                                        <option value={'SMS'}>An SMS 2FA Challenge</option>
                                     </StyledSelect>
                                 </FullWidthDiv>
 
@@ -51,13 +247,14 @@ function RedirectsScreen(props) {
 
                                 <FullWidthDiv>
                                     <StyledSelect
-                                        onChange={(e) => setDestination(e.target.value)}
+                                        value={valueForDestination()}
+                                        onChange={handleDestinationChanged}
                                     >
                                         <option value="">-- select --</option>
                                         { credential?.email && <option value={credential.email}>Your Email Address ({credential.email})</option> }
-                                        <option value="custom-email">A custom Email Address</option>
+                                        <option value={'EMAIL'}>A custom Email Address</option>
                                         { credential?.sms && <option value={credential.sms}>Your SMS ({formatSms(credential.sms)})</option> }
-                                        <option value="custom-sms">A custom SMS</option>
+                                        <option value={'SMS'}>A custom SMS</option>
                                     </StyledSelect>
                                 </FullWidthDiv>
                             </FlexRow>
@@ -66,7 +263,8 @@ function RedirectsScreen(props) {
                         <PaddedContainer>
                             <FlexRow>
                                 <LargeButton
-                                    disabled={!source || !source.length || !destination || !destination.length}
+                                    disabled={!sourceType || !destinationType}
+                                    onClick={handleSelectRedirectTypesClicked}
                                 >
                                     Next
                                 </LargeButton>
