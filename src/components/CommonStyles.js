@@ -93,12 +93,22 @@ export const PaddedFullWidthDiv = styled.div`
   text-align: center;
 `;
 
+export const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  > * {
+    margin: 8px auto;
+  }
+`;
+
 /**
  * Our nice styled select
  */
 export const StyledSelect = styled.select`
   width: 100%;
-  height: 2rem;
+  padding: 16px;
 `;
 
 /**
