@@ -1,5 +1,11 @@
 var jwtDecode = require('jwt-decode');
 
+export const ChallengeTypes = {
+    SMS: 'sms',
+    EMAIL: 'email',
+    DEVICE: 'device',
+};
+
 const getHeaders = (token) => {
     const headers = {
         'Content-Type': 'application/json',
@@ -24,7 +30,7 @@ export const ChallengeController = {
             method: 'post',
             headers: getHeaders(),
             body: JSON.stringify({
-                type: 'email',
+                type: ChallengeTypes.EMAIL,
                 destination: email,
                 sub,
             }),
@@ -48,7 +54,7 @@ export const ChallengeController = {
             method: 'post',
             headers: getHeaders(),
             body: JSON.stringify({
-                type: 'sms',
+                type: ChallengeTypes.SMS,
                 destination: sms,
                 sub,
             }),
