@@ -16,7 +16,7 @@ import {
 } from '../CommonStyles';
 
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
-import { RedirectsController } from '../../utils/apiProxy';
+import { RedirectsController, ChallengeTypes } from '../../utils/apiProxy';
 
 const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
@@ -40,14 +40,14 @@ function RedirectsScreen(props) {
 
     const handleSelectSourceSMSClicked = () => {
         setSource('3069922727');
-        setSourceType('SMS');
+        setSourceType(ChallengeTypes.SMS);
         setCurrentStep('selectDestinationSettings');
     }
 
     const handleSelectSourceEmailClicked = () => {
         const generatedEmail = `${randomWords(3).join('-')}@manyfactor.io`;
         setSource(generatedEmail);
-        setSourceType('EMAIL');
+        setSourceType(ChallengeTypes.EMAIL);
         setCurrentStep('selectDestinationSettings');
     }
 
@@ -74,24 +74,22 @@ function RedirectsScreen(props) {
         const { value } = e.target;
         
         if (value === credential?.sms) {
-            setDestinationType('SMS');
+            setDestinationType(ChallengeTypes.SMS);
             setDestination(credential.sms);
         } else if (value === credential?.email) {
-            setDestinationType('EMAIL');
+            setDestinationType(ChallengeTypes.EMAIL);
             setDestination(credential.email);
-        } else if (value === 'EMAIL') {
-            setDestinationType('EMAIL');
+        } else if (value === ChallengeTypes.EMAIL) {
+            setDestinationType(ChallengeTypes.EMAIL);
             setDestination(SOURCE_EMAIL);
-        } else if (value === 'SMS') {
-            setDestinationType('SMS');
+        } else if (value === ChallengeTypes.SMS) {
+            setDestinationType(ChallengeTypes.SMS);
             setDestination(SOURCE_SMS);
         }
     }
 
     const handleSourceChanged = (e) => {
         const { value } = e.target;
-        // const type = value === SOURCE_EMAIL || value.indexOf('@') > -1 ? 'EMAIL' : 'SMS';
-        // setSource(e.target.value);
         setSourceType(value);
     }
 
@@ -126,8 +124,8 @@ function RedirectsScreen(props) {
         }
 
         const redirectsJsx = redirects.map((redirect) => {
-            const sourceJsx = redirect.sourceType === 'SMS' ? formatSms(redirect.source) : redirect.source;
-            const destinationJsx = redirect.destinationType === 'SMS' ? formatSms(redirect.destination) : redirect.destination;
+            const sourceJsx = redirect.sourceType === ChallengeTypes.SMS ? formatSms(redirect.source) : redirect.source;
+            const destinationJsx = redirect.destinationType === ChallengeTypes.SMS ? formatSms(redirect.destination) : redirect.destination;
 
             return (
                 <FlexRow key={redirect.id}>
@@ -193,8 +191,8 @@ function RedirectsScreen(props) {
                             Review your Redirect
                         </h3>
                         <PaddedContainer>
-                            <p>You have chosen an incoming {sourceType} 2FA request that will be delivered to <strong>{(sourceType === 'EMAIL' ? source : formatSms(source))}</strong>.</p>
-                            <p>We will redirect that message to your {destinationType} at <strong>{(destinationType === 'EMAIL' ? destination : formatSms(destination))}</strong>.</p>
+                            <p>You have chosen an incoming {sourceType} 2FA request that will be delivered to <strong>{(sourceType === ChallengeTypes.EMAIL ? source : formatSms(source))}</strong>.</p>
+                            <p>We will redirect that message to your {destinationType} at <strong>{(destinationType === ChallengeTypes.EMAIL ? destination : formatSms(destination))}</strong>.</p>
                             <p>There will be a fee of <strong>${fee || '0.00'}</strong></p>
                         </PaddedContainer>
                         <PaddedContainer>
@@ -217,7 +215,7 @@ function RedirectsScreen(props) {
                 return (
                     <>    
                         <h3>Configure the destination</h3>
-                        <p>We will send incoming messages to <strong>{ (destinationType === 'SMS' ? formatSms(destination) : destination )|| <>the value below</>}</strong></p>
+                        <p>We will send incoming messages to <strong>{ (destinationType === ChallengeTypes.SMS ? formatSms(destination) : destination )|| <>the value below</>}</strong></p>
 
                         <Form>
                             <Input
@@ -251,7 +249,7 @@ function RedirectsScreen(props) {
                         <p>You have selected { sourceType } as the source.</p>
                         
                         { 
-                            sourceType === 'SMS' ?
+                            sourceType === ChallengeTypes.SMS ?
                             <>
                                 <PaddedContainer>
                                     <p>Select a region:</p>
@@ -286,7 +284,7 @@ function RedirectsScreen(props) {
                                 </LargeButton>
 
                                 <LargeButton
-                                    onClick={sourceType === 'SMS' ? handleSelectSourceSMSClicked : handleSelectSourceEmailClicked}
+                                    onClick={sourceType === ChallengeTypes.SMS ? handleSelectSourceSMSClicked : handleSelectSourceEmailClicked}
                                     disabled={!sourceRegion}
                                 >
                                     Next
@@ -326,8 +324,8 @@ function RedirectsScreen(props) {
                                         value={sourceType}
                                     >
                                         <option value="">-- select --</option>
-                                        <option value={'EMAIL'}>An Email 2FA Challenge</option>
-                                        <option value={'SMS'}>An SMS 2FA Challenge</option>
+                                        <option value={ChallengeTypes.EMAIL}>An Email 2FA Challenge</option>
+                                        <option value={ChallengeTypes.SMS}>An SMS 2FA Challenge</option>
                                     </StyledSelect>
                                 </FullWidthDiv>
 
@@ -342,9 +340,9 @@ function RedirectsScreen(props) {
                                     >
                                         <option value="">-- select --</option>
                                         { credential?.email && <option value={credential.email}>Your Email Address ({credential.email})</option> }
-                                        <option value={'EMAIL'}>A custom Email Address</option>
+                                        <option value={ChallengeTypes.EMAIL}>A custom Email Address</option>
                                         { credential?.sms && <option value={credential.sms}>Your SMS ({formatSms(credential.sms)})</option> }
-                                        <option value={'SMS'}>A custom SMS</option>
+                                        <option value={ChallengeTypes.SMS}>A custom SMS</option>
                                     </StyledSelect>
                                 </FullWidthDiv>
                             </FlexRow>
