@@ -20,7 +20,6 @@ const getHeaders = (token) => {
 
 const decodeJwt = (jwt) => {
     var decodeJwt = jwtDecode(jwt);
-    // console.log(decodeJwt);
     return decodeJwt;
 }
 
@@ -148,7 +147,7 @@ export const CredentialsController = {
                 console.error(error);
                 throw new Error(error);
             });
-    }
+    },
 }
 
 export const AuthController = {

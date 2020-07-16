@@ -77,7 +77,7 @@ function ProfileSideBar(props) {
                 active={current === FACTORS_MENU || props.current === FACTORS_MENU}
                 onClick={handleFactorsClicked}
             >
-                Multifactor
+                Security Factors
             </MenuItem>
 
             <MenuItem

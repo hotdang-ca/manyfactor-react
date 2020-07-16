@@ -63,6 +63,10 @@ function UserProfile() {
         history.push('/me/enroll-sms');
     }
 
+    const handleYubikeyOtpClicked = () => {
+        history.push('/me/enroll-yubikey-otp');
+    }
+
     const handleCurrentClicked = (currentScreen) => {
         setCurrentScreen(currentScreen);
     }
@@ -159,7 +163,8 @@ function UserProfile() {
                         message={message}
                         isLoading={isLoading}
                         credential={credential}
-                        handleAddSmsClicked={handleAddSmsClicked}
+                        onAddSmsClicked={handleAddSmsClicked}
+                        onYubikeyOtpClicked={handleYubikeyOtpClicked}
                     />
                 )
             case LOGOUT_MENU:
