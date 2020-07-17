@@ -45,7 +45,8 @@ function FactorsScreen(props) {
                 <CredentialSetContainer>
                     { 
                         <CredentialSet>
-                            <CredentialLabel>Email:</CredentialLabel> <CredentialValue>{ props.credential?.email || 'not set' }</CredentialValue>
+                            <CredentialLabel>Email:</CredentialLabel>
+                            <CredentialValue>{ props.credential?.email || 'not set' }</CredentialValue>
                         </CredentialSet>
                     }
                     { 
@@ -59,7 +60,22 @@ function FactorsScreen(props) {
                                         not set
                                     </>
                                 }
-                                &nbsp;<SmallButton onClick={props.handleAddSmsClicked}>{props.credential?.sms ? 'Change' : 'Add' }</SmallButton>
+                                &nbsp;<SmallButton onClick={props.onAddSmsClicked}>{props.credential?.sms ? 'Change' : 'Add' }</SmallButton>
+                            </CredentialValue>
+                        </CredentialSet>
+                    }
+                    { 
+                        <CredentialSet>
+                            <CredentialLabel>YubiKey OTP:</CredentialLabel> 
+                            <CredentialValue>
+                                { 
+                                    props.credential?.yubikeyIdentifier 
+                                    || 
+                                    <>
+                                        not set 
+                                    </>
+                                }
+                                &nbsp;<SmallButton onClick={props.onYubikeyOtpClicked}>{props.credential?.yubikeyIdentifier ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
                     }
