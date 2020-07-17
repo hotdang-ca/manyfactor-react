@@ -6,6 +6,7 @@ import Authentication from '../Authentication/Authentication';
 import UserProfile from '../UserProfile/UserProfile';
 import EnrollSms from '../EnrollSms/EnrollSms';
 import FrontEnd from '../FrontEnd/FrontEnd';
+import EnrollYubikeyOtp from '../EnrollYubikeyOtp/EnrollYubikeyOtp';
 
 function MainRouter() {
     return (
@@ -14,6 +15,11 @@ function MainRouter() {
                 <Route path="/me/enroll-sms" exact={true}>
                     <EnrollSms />
                 </Route>
+
+                <Route path="/me/enroll-yubikeyotp" exact={true}>
+                    <EnrollYubikeyOtp />
+                </Route>
+
                 <Route path="/me" exact={true}>
                     <UserProfile />
                 </Route>

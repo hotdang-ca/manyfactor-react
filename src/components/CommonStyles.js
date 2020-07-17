@@ -30,6 +30,13 @@ export const CenteredContainer = styled.div`
     align-items: center;
 `;
 
+export const MainContent = styled.div`
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+`;
+
 /**
  * A gray div with code within; like a <pre> but with auto-wrap
  */

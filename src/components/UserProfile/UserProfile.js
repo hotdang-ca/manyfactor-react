@@ -64,7 +64,7 @@ function UserProfile() {
     }
 
     const handleYubikeyOtpClicked = () => {
-        history.push('/me/enroll-yubikey-otp');
+        history.push('/me/enroll-yubikeyotp');
     }
 
     const handleCurrentClicked = (currentScreen) => {

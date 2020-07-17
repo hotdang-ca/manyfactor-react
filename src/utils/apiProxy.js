@@ -4,6 +4,7 @@ export const ChallengeTypes = {
     SMS: 'sms',
     EMAIL: 'email',
     DEVICE: 'device',
+    YUBIKEYOTP: 'yubikey-otp',
 };
 
 const getHeaders = (token) => {
@@ -72,6 +73,30 @@ export const ChallengeController = {
             });
     },
 
+    newYubikeyOtp: (email, sub) => {
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+            body: JSON.stringify({
+                type: ChallengeTypes.YUBIKEYOTP,
+                destination: email,
+                sub,
+            }),
+        };
+
+        return fetch('/api/challenges/new', options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                const { status } = parsedApiResponse;
+                if (status === 'ok') {
+                    return status;
+                }
+            }).catch((error) => {
+                // not sure what error looks like yet
+                throw new Error(error);
+            });
+    },
+
     validate: (challengeResponse, principal, sub) => {
         let token; // this endpoint will send back a JWT token
         const options = {
@@ -107,7 +132,45 @@ export const ChallengeController = {
             .catch((error) => {
                 throw new Error(error.message);
             });
-    }
+    },
+
+    validateYubikeyOtp: (yubotp, principal, sub) => {
+        let token; // this endpoint will send back a JWT token
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+            body: JSON.stringify({
+                challengeResponse: ChallengeTypes.YUBIKEYOTP,
+                principal,
+                sub,
+                yubotp,
+            }),
+        };
+
+        return fetch('/api/challenges/validate', options)
+            .then((apiResponse) => {
+                token = apiResponse.headers.get('x-access-token');
+                if (!token) {
+                    throw new Error('JWT not issued');
+                }
+                return apiResponse.json();
+            })
+            .then((parsedApiResponse) => {
+                const { status, error } = parsedApiResponse;
+                if (error) {
+                    throw new Error(error);
+                }
+
+                if (status === 'success') {
+                    return [parsedApiResponse.status, token];
+                }
+
+                throw new Error('Could not verify');
+            })
+            .catch((error) => {
+                throw new Error(error.message);
+            });
+    },
 }
 
 export const CredentialsController = {

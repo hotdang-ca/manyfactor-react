@@ -5,7 +5,7 @@ import OTPInput from 'otp-input-react';
 
 import { TokenController } from '../../utils/cachedAssets';
 import { UserController, CredentialsController, ChallengeController, AuthController } from '../../utils/apiProxy';
-import { SmallButton, LargeButton } from '../CommonStyles';
+import { MainContent, SmallButton, LargeButton } from '../CommonStyles';
 
 const supportedAreaCodes = [
     306, // sk
@@ -57,13 +57,6 @@ const EnrollSmsContainer = styled.div`
     flex-direction: row;
     height: 100vh;
     padding: 0 16px;
-`;
-
-const MainContent = styled.div`
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
 `;
 
 const Content = styled.div`
