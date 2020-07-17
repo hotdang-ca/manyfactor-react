@@ -119,26 +119,27 @@ function Authentication() {
       }
 
       // preference? sms | email | yubikey
-      // if (yubikeyIdentifier) {
-      //   ChallengeController.newYubikeyOtp(email, user.id).then((yubikeyResponse) => {
-      //     if (yubikeyResponse === 'ok') {
-      //       setDestination('');
-      //       setEnrollmentStep(1);
-      //       setIsLoading(false);
-      //       setLoadingMessage('');
-      //     }
-      //   });
-      // } else if (sms) {
-      //   ChallengeController.newSms(sms, user.id).then((smsResponse) => {
-      //     if (smsResponse === 'ok') {
-      //       setDestination(sms);
-      //       setEnrollmentStep(1);
-      //       setIsLoading(false);
-      //       setLoadingMessage('');
-      //     }
-      //   });
-      // } else if (email) {
-      if (email) {
+      const { preferredLoginMethod } = user;
+
+      if (preferredLoginMethod === ChallengeTypes.YUBIKEYOTP) {
+        ChallengeController.newYubikeyOtp(email, user.id).then((yubikeyResponse) => {
+          if (yubikeyResponse === 'ok') {
+            setDestination('');
+            setEnrollmentStep(1);
+            setIsLoading(false);
+            setLoadingMessage('');
+          }
+        });
+      } else if (preferredLoginMethod === ChallengeTypes.SMS) {
+        ChallengeController.newSms(sms, user.id).then((smsResponse) => {
+          if (smsResponse === 'ok') {
+            setDestination(sms);
+            setEnrollmentStep(1);
+            setIsLoading(false);
+            setLoadingMessage('');
+          }
+        });
+      } else if (preferredLoginMethod === ChallengeTypes.EMAIL) {
         ChallengeController.newEmail(email, user.id).then((response) => {
           if (response === 'ok') {
             setDestination(email);
