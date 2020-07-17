@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import OTPInput from 'otp-input-react';
 import { useHistory } from 'react-router-dom';
 
-import { AuthController, ChallengeController } from '../../utils/apiProxy';
+import { AuthController, ChallengeController, ChallengeTypes } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
 import { Form, LargeButton, PaddedContainer, CenteredContainer, Input, ChromelessButton, ErrorMessage } from '../CommonStyles';
 
@@ -22,6 +22,7 @@ const AppHeader = styled.h1`
 
 function Authentication() {
   const [email, setEmail] = useState('');
+  const [sms, setSms] = useState(null);
   const [sub, setSub] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -33,6 +34,8 @@ function Authentication() {
   const [canSubmitChallenge, setCanSubmitChallenge] = useState(false);
   const [shouldLogin, setShouldLogin] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [ destination, setDestination ] = useState(null);
+  const [ otpVerify, setOtpVerify ] = useState(null);
 
   const history = useHistory();
 
@@ -45,7 +48,7 @@ function Authentication() {
     setIsLoading(true);
     setLoadingMessage('Validating token...');
 
-    ChallengeController.validate(OTP, email, sub).then(([response, jwtToken]) => {
+    ChallengeController.validate(OTP, destination, sub).then(([response, jwtToken]) => {
       // response has a header... can we get it from here?
       if (response === 'success') {
         setIsLoading(false);
@@ -60,9 +63,31 @@ function Authentication() {
     });
   }
 
+  const handleOtpVerifyChanged = (e) => {
+    setOtpVerify(e.target.value);
+  }
+
   const checkOtp = (input) => {
     setCanSubmitChallenge(input && input.length === 6);
   }
+
+  const handleYubikeyVerifyClicked = () => {
+    setIsLoading(true);
+    ChallengeController.validateYubikeyOtp(
+        otpVerify,
+        email,
+        sub,
+    ).then(([status, newToken]) => {
+        if (status === 'success') {
+            TokenController.storeToken(newToken);
+            setIsLoading(false);
+            setEnrollmentStep(2);
+        }
+    }).catch((error) => {
+        setIsLoading(false);
+        setErrorMessage(`There was an issue validating your Yubikey: ${error.message}`);
+    });
+}
 
   const handleEmailSignin = (e) => {
     e.preventDefault();
@@ -82,8 +107,10 @@ function Authentication() {
       const { credential } = response;
       
       // TODO: determine preferred factor. For now, we will use email
-      const { email, user } = credential;
+      const { email, sms, yubikeyIdentifier, user } = credential;
 
+      setEmail(email);
+      setSms(sms);
       setSub(user.id);
       
       if (!email || !user) {
@@ -91,13 +118,35 @@ function Authentication() {
         setErrorMessage('No email to be able to challenge against.');
       }
 
-      ChallengeController.newEmail(email, user.id).then((response) => {
-        if (response === 'ok') {
-          setEnrollmentStep(1);
-          setIsLoading(false);
-          setLoadingMessage('');
-        }
-      });
+      // preference? sms | email | yubikey
+      if (yubikeyIdentifier) {
+        ChallengeController.newYubikeyOtp(email, user.id).then((yubikeyResponse) => {
+          if (yubikeyResponse === 'ok') {
+            setDestination('');
+            setEnrollmentStep(1);
+            setIsLoading(false);
+            setLoadingMessage('');
+          }
+        });
+      } else if (sms) {
+        ChallengeController.newSms(sms, user.id).then((smsResponse) => {
+          if (smsResponse === 'ok') {
+            setDestination(sms);
+            setEnrollmentStep(1);
+            setIsLoading(false);
+            setLoadingMessage('');
+          }
+        });
+      } else if (email) {
+        ChallengeController.newEmail(email, user.id).then((response) => {
+          if (response === 'ok') {
+            setDestination(email);
+            setEnrollmentStep(1);
+            setIsLoading(false);
+            setLoadingMessage('');
+          }
+        });
+      }
     }).catch((err) => {
       setIsLoading(false);
       setErrorMessage(err.message);
@@ -119,28 +168,55 @@ function Authentication() {
       case 1:
         return (
           <CenteredContainer>
-            <p>A 6-digit token has been sent to {email}. Check your email, and input the code below.</p>
-            
-            <Form onSubmit={validateOtp}>
-              <OTPInput
-                value={OTP}
-                onChange={otpChanged}
-                autoFocus
-                OTPLength={6}
-                otpType="number"
-                disabled={false}
-              />
+            {
+              (destination !== sms && destination !== email)
+              ?
+              <>
+                <p>Sign in requires the presence of your Yubikey OTP hardware.</p>
+                <p>Plug it in, and press the hardware button.</p>
+                <Input
+                  onChange={handleOtpVerifyChanged}
+                  placeholder="Your Yubikey OTP"
+                  autoFocus={true}
+                />
+                { errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+                <PaddedContainer>
+                  <LargeButton
+                    type="button"
+                    onClick={handleYubikeyVerifyClicked}
+                    disabled={(!otpVerify || otpVerify.length < 44)}
+                  >
+                    Validate
+                  </LargeButton>
+                </PaddedContainer>
+              </>
+              :
+              <>
+                <p>A 6-digit token has been sent to {destination}. Check your {destination}, and input the code below.</p>
+              
+                <Form onSubmit={validateOtp}>
+                  <OTPInput
+                    value={OTP}
+                    onChange={otpChanged}
+                    autoFocus
+                    onSubmit={validateOtp}
+                    OTPLength={6}
+                    otpType="number"
+                    disabled={false}
+                  />
 
-              { errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
+                  { errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
 
-              <LargeButton
-                type="button"
-                onClick={validateOtp}
-                disabled={!canSubmitChallenge}
-              >
-                Validate
-              </LargeButton>
-            </Form>
+                  <LargeButton
+                    type="button"
+                    onClick={validateOtp}
+                    disabled={!canSubmitChallenge}
+                  >
+                    Validate
+                  </LargeButton>
+                </Form>
+              </>
+            }
           </CenteredContainer>
         );
       case 2:
