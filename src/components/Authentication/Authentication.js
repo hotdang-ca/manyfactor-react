@@ -21,19 +21,19 @@ const AppHeader = styled.h1`
 `;
 
 function Authentication() {
-  const [email, setEmail] = useState('');
-  const [sms, setSms] = useState(null);
-  const [sub, setSub] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [enrollmentStep, setEnrollmentStep] = useState(0);
-  const [OTP, setOTP] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadingMessage, setLoadingMessage] = useState('');
-  const [canSubmitChallenge, setCanSubmitChallenge] = useState(false);
-  const [shouldLogin, setShouldLogin] = useState(false);
-  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [ email, setEmail ] = useState('');
+  const [ sms, setSms ] = useState(null);
+  const [ sub, setSub ] = useState('');
+  const [ firstName, setFirstName ] = useState('');
+  const [ lastName, setLastName ] = useState('');
+  const [ errorMessage, setErrorMessage ] = useState('');
+  const [ enrollmentStep, setEnrollmentStep ] = useState(0);
+  const [ OTP, setOTP ] = useState('');
+  const [ isLoading, setIsLoading ] = useState(false);
+  const [ loadingMessage, setLoadingMessage ] = useState('');
+  const [ canSubmitChallenge, setCanSubmitChallenge ] = useState(false);
+  const [ shouldLogin, setShouldLogin ] = useState(false);
+  const [ isSignedIn, setIsSignedIn ] = useState(false);
   const [ destination, setDestination ] = useState(null);
   const [ otpVerify, setOtpVerify ] = useState(null);
 
@@ -119,25 +119,26 @@ function Authentication() {
       }
 
       // preference? sms | email | yubikey
-      if (yubikeyIdentifier) {
-        ChallengeController.newYubikeyOtp(email, user.id).then((yubikeyResponse) => {
-          if (yubikeyResponse === 'ok') {
-            setDestination('');
-            setEnrollmentStep(1);
-            setIsLoading(false);
-            setLoadingMessage('');
-          }
-        });
-      } else if (sms) {
-        ChallengeController.newSms(sms, user.id).then((smsResponse) => {
-          if (smsResponse === 'ok') {
-            setDestination(sms);
-            setEnrollmentStep(1);
-            setIsLoading(false);
-            setLoadingMessage('');
-          }
-        });
-      } else if (email) {
+      // if (yubikeyIdentifier) {
+      //   ChallengeController.newYubikeyOtp(email, user.id).then((yubikeyResponse) => {
+      //     if (yubikeyResponse === 'ok') {
+      //       setDestination('');
+      //       setEnrollmentStep(1);
+      //       setIsLoading(false);
+      //       setLoadingMessage('');
+      //     }
+      //   });
+      // } else if (sms) {
+      //   ChallengeController.newSms(sms, user.id).then((smsResponse) => {
+      //     if (smsResponse === 'ok') {
+      //       setDestination(sms);
+      //       setEnrollmentStep(1);
+      //       setIsLoading(false);
+      //       setLoadingMessage('');
+      //     }
+      //   });
+      // } else if (email) {
+      if (email) {
         ChallengeController.newEmail(email, user.id).then((response) => {
           if (response === 'ok') {
             setDestination(email);
