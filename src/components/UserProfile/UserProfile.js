@@ -163,8 +163,10 @@ function UserProfile() {
                         message={message}
                         isLoading={isLoading}
                         credential={credential}
+                        preferredLoginMethod={user?.preferredLoginMethod}
                         onAddSmsClicked={handleAddSmsClicked}
                         onYubikeyOtpClicked={handleYubikeyOtpClicked}
+                        onUserUpdated={handleUserUpdated}
                     />
                 )
             case LOGOUT_MENU:

@@ -1,7 +1,9 @@
 import React from 'react';
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
 import styled from 'styled-components';
-import { SmallButton } from '../CommonStyles';
+import { SmallButton, PaddedContainer } from '../CommonStyles';
+import { ChallengeTypes, UserController } from '../../utils/apiProxy';
+import { TokenController } from '../../utils/cachedAssets';
 
 const CredentialSetContainer = styled.div`
     display: flex;
@@ -26,6 +28,47 @@ const CredentialValue = styled.span`
 `;
 
 function FactorsScreen(props) {
+
+    const handlePreferredMethodChanged = (preferredMethod) => {
+        if (preferredMethod === props.preferredLoginMethod) {
+            return;
+        }
+
+        UserController.update(TokenController.fetchToken(), { preferredLoginMethod: preferredMethod }).then((result) => {
+            props.onUserUpdated();
+        });
+    }
+
+    const renderFactorOptions = (credential) => {
+        const { email, sms, yubikeyIdentifier } = credential;
+        const { preferredLoginMethod } = props;
+
+        const usedFactors = [];
+        if (email) {
+            usedFactors.push({email, type: ChallengeTypes.EMAIL});
+        }
+        if (sms) {
+            usedFactors.push({sms, type: ChallengeTypes.SMS});
+        }
+        if (yubikeyIdentifier) {
+            usedFactors.push({yubikeyIdentifier, type: ChallengeTypes.YUBIKEYOTP});
+        }
+
+        return usedFactors.map((factor) => {
+            let isPreferred = preferredLoginMethod === factor.type
+            return (
+                <div
+                    key={factor}
+                    tabIndex={0}
+                    onClick={() => handlePreferredMethodChanged(factor.type)}
+                    style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 16, margin: 16, width: 128, height: 128, borderRadius: 8, borderWidth: isPreferred ? 3 : 1, borderStyle: 'solid', fontWeight: isPreferred ? 'bold' : 'regular' }}
+                >
+                    { factor.type }
+                </div>
+            )
+        });
+    }
+
     return (
         <>
             <div>
@@ -42,14 +85,13 @@ function FactorsScreen(props) {
             </div>
             {
                 props.isLoading ? 'Loading...' : 
-                <CredentialSetContainer>
-                    { 
+                <>
+                    <CredentialSetContainer>
                         <CredentialSet>
                             <CredentialLabel>Email:</CredentialLabel>
                             <CredentialValue>{ props.credential?.email || 'not set' }</CredentialValue>
                         </CredentialSet>
-                    }
-                    { 
+                    
                         <CredentialSet>
                             <CredentialLabel>SMS:</CredentialLabel>
                             <CredentialValue>
@@ -63,8 +105,7 @@ function FactorsScreen(props) {
                                 &nbsp;<SmallButton onClick={props.onAddSmsClicked}>{props.credential?.sms ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
-                    }
-                    { 
+                     
                         <CredentialSet>
                             <CredentialLabel>YubiKey OTP:</CredentialLabel> 
                             <CredentialValue>
@@ -78,8 +119,7 @@ function FactorsScreen(props) {
                                 &nbsp;<SmallButton onClick={props.onYubikeyOtpClicked}>{props.credential?.yubikeyIdentifier ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
-                    }
-                    { 
+                
                         <CredentialSet>
                             <CredentialLabel>Device:</CredentialLabel> 
                             <CredentialValue>
@@ -93,8 +133,16 @@ function FactorsScreen(props) {
                                 &nbsp;<SmallButton disabled={true} onClick={() => {}}>{props.credential?.device ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
-                    }
+                    
                 </CredentialSetContainer>
+                    <PaddedContainer>
+                        <h3>Preferred Login Factor</h3>
+                        <p>You can set your preferred login factor:</p>
+                        <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
+                            { renderFactorOptions(props.credential) }
+                        </div>
+                    </PaddedContainer>
+                </>
             }
         </>
     );
