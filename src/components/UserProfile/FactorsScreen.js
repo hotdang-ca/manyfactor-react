@@ -125,7 +125,7 @@ function FactorsScreen(props) {
 
                 
                         <CredentialSet>
-                            <CredentialLabel>FIDO2 Hardware:</CredentialLabel> 
+                            <CredentialLabel>FIDO Hardware:</CredentialLabel> 
                             <CredentialValue>
                                 { 
                                 // TODO: this should be the device manfacturer, at some point...

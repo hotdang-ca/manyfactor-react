@@ -30,7 +30,7 @@ function EnrollFido2() {
             CredentialsController.update(TokenController.fetchToken(), credential, {fido2: result}).then((response) => {
                 setLoadingMessage(null);
                 setIsLoading(false);
-                setCurrentScreen('validateFido2');
+                setCurrentScreen('validateFido');
                 console.log('response', response);
             });
         });
@@ -125,7 +125,7 @@ function EnrollFido2() {
                         </PaddedContainer>
                     </>
                 )
-            case 'validateFido2':
+            case 'validateFido':
                 return (
                     <>
                         <h3>Device Verification</h3>
@@ -195,7 +195,7 @@ function EnrollFido2() {
     }
     return (
         <MainContent>
-            <h2>Enroll FIDO2 Hardware Key</h2>
+            <h2>Enroll FIDO Hardware Key</h2>
             { message || '' }
             {
                 isLoading ? (loadingMessage || 'Getting things ready...') : renderScreen(currentScreen)
