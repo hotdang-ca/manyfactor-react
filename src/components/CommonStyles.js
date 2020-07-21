@@ -30,6 +30,11 @@ export const CenteredContainer = styled.div`
     align-items: center;
 `;
 
+export const ImportantParagraph = styled.p`
+    background-color: #efefef;
+    border: 1px solid #afafaf;
+`;
+
 export const MainContent = styled.div`
     width: 100%;
     display: flex;
