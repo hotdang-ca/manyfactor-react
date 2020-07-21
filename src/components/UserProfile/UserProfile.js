@@ -76,6 +76,10 @@ function UserProfile() {
         history.push('/');
     }
 
+    const handleFido2Clicked = () => {
+        history.push('/me/enroll-fido2');
+    }
+
     const handleRedirectAdded = () => {
         setIsLoading(true);
 
@@ -167,6 +171,7 @@ function UserProfile() {
                         onAddSmsClicked={handleAddSmsClicked}
                         onYubikeyOtpClicked={handleYubikeyOtpClicked}
                         onUserUpdated={handleUserUpdated}
+                        onFido2Clicked={handleFido2Clicked}
                     />
                 )
             case LOGOUT_MENU:

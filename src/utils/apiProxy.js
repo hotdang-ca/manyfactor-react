@@ -171,6 +171,80 @@ export const ChallengeController = {
                 throw new Error(error.message);
             });
     },
+
+    getFido2Options: (userId) => {
+        const options = {
+            method: 'get',
+            headers: getHeaders(),
+        };
+
+        return fetch(`/api/challenges/fido2-options/${userId}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse;
+            })
+            .catch((error) => {
+                console.error(error);
+                throw new Error(error);
+            });
+    },
+
+    getFido2ChallengeOptions: (challengeId) => {
+        const options = {
+            method: 'get',
+            headers: getHeaders(),
+        };
+
+        return fetch(`/api/challenges/fido2-challenge/${challengeId}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse;
+            })
+            .catch((error) => {
+                console.error(error);
+                throw new Error(error);
+            });
+    },
+
+    verifyFido2Challenge: (challengeResponse, principal, sub) => {
+        let token;
+
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+            body: JSON.stringify({
+                challengeResponse,
+                principal,
+                sub,
+            }),
+        };
+
+        return fetch(`/api/challenges/fido2-challenge`, options)
+            .then((apiResponse) => {
+                token = apiResponse.headers.get('x-access-token');
+                if (!token) {
+                    throw new Error('JWT not issued');
+                }
+                return apiResponse.json();
+            })
+            .then((parsedApiResponse) => {
+                console.log('parsed api response', parsedApiResponse);
+                const { status, error } = parsedApiResponse;
+                if (error) {
+                    throw new Error(error);
+                }
+
+                if (status === 'success') {
+                    return [status, token];
+                }
+
+                return parsedApiResponse;
+            })
+            .catch((error) => {
+                console.error(error);
+                throw new Error(error);
+            });
+    }
 }
 
 export const CredentialsController = {

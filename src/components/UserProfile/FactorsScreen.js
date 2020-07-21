@@ -119,7 +119,22 @@ function FactorsScreen(props) {
                                 &nbsp;<SmallButton onClick={props.onYubikeyOtpClicked}>{props.credential?.yubikeyIdentifier ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
+
                 
+                        <CredentialSet>
+                            <CredentialLabel>FIDO2 Hardware:</CredentialLabel> 
+                            <CredentialValue>
+                                { 
+                                    props.credential?.fido2 
+                                    || 
+                                    <>
+                                        not set 
+                                    </>
+                                }
+                                &nbsp;<SmallButton onClick={props.onFido2Clicked}>{props.credential?.fido2 ? 'Change' : 'Add' }</SmallButton>
+                            </CredentialValue>
+                        </CredentialSet>
+
                         <CredentialSet>
                             <CredentialLabel>Device:</CredentialLabel> 
                             <CredentialValue>
