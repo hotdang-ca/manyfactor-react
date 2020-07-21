@@ -78,7 +78,7 @@ function EnrollFido2() {
         ChallengeController.getFido2ChallengeOptions(credential.id).then((credentialChallengeResponse) => {
             get(credentialChallengeResponse).then((result) => {
                 setLoadingMessage('Validating challenge response...');
-                
+
                 ChallengeController.verifyFido2Challenge(
                     result,
                     credential.email,
@@ -116,10 +116,12 @@ function EnrollFido2() {
                         <p>
                             Congrats! You've now got one of the finest security setup in the land!
                         </p>
-                        <PaddedContainer
-                            onClick={handleGoBackClicked}
-                        >
-                            Go back
+                        <PaddedContainer>
+                            <LargeButton
+                                onClick={handleGoBackClicked}
+                            >
+                                Go back
+                            </LargeButton>
                         </PaddedContainer>
                     </>
                 )
@@ -144,11 +146,13 @@ function EnrollFido2() {
                             </PaddedContainer>
                         }
                         
-                        <LargeButton
-                            onClick={handleTestChallengeClicked}
-                        >
-                            Verify
-                        </LargeButton>
+                        <PaddedContainer>
+                            <LargeButton
+                                onClick={handleTestChallengeClicked}
+                            >
+                                Verify
+                            </LargeButton>
+                        </PaddedContainer>
                     </>
                 )
             case 'askForCredentials':

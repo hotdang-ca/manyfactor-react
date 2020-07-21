@@ -40,7 +40,7 @@ function FactorsScreen(props) {
     }
 
     const renderFactorOptions = (credential) => {
-        const { email, sms, yubikeyIdentifier } = credential;
+        const { email, sms, yubikeyIdentifier, fidoCredentialId } = credential;
         const { preferredLoginMethod } = props;
 
         const usedFactors = [];
@@ -53,12 +53,15 @@ function FactorsScreen(props) {
         if (yubikeyIdentifier) {
             usedFactors.push({yubikeyIdentifier, type: ChallengeTypes.YUBIKEYOTP});
         }
+        if (fidoCredentialId) {
+            usedFactors.push({fidoCredentialId, type: ChallengeTypes.FIDO});
+        }
 
         return usedFactors.map((factor) => {
             let isPreferred = preferredLoginMethod === factor.type
             return (
                 <div
-                    key={factor}
+                    key={factor.type}
                     tabIndex={0}
                     onClick={() => handlePreferredMethodChanged(factor.type)}
                     style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 16, margin: 16, width: 128, height: 128, borderRadius: 8, borderWidth: isPreferred ? 3 : 1, borderStyle: 'solid', fontWeight: isPreferred ? 'bold' : 'regular' }}
@@ -125,13 +128,12 @@ function FactorsScreen(props) {
                             <CredentialLabel>FIDO2 Hardware:</CredentialLabel> 
                             <CredentialValue>
                                 { 
-                                    props.credential?.fido2 
-                                    || 
+                                // TODO: this should be the device manfacturer, at some point...
                                     <>
-                                        not set 
+                                        { props.credential?.fidoCredentialId ? 'Enrolled' : 'not set' }
                                     </>
                                 }
-                                &nbsp;<SmallButton onClick={props.onFido2Clicked}>{props.credential?.fido2 ? 'Change' : 'Add' }</SmallButton>
+                                &nbsp;<SmallButton onClick={props.onFido2Clicked}>{props.credential?.fidoCredentialId ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
 
