@@ -432,8 +432,6 @@ function Authentication() {
 
         // create a user
         AuthController.signUp(email, firstName, lastName).then((signUpResponse) => {
-            console.log('signupResponse', signUpResponse);
-
             const { user } = signUpResponse;
 
             setSub(user.id);
@@ -460,7 +458,7 @@ function Authentication() {
         setEnrollmentStep(0);
         setShouldLogin(true);
     }
-    
+
     return (
         <CenteredContainer>
             <AppHeader>Manyfactor.io</AppHeader>

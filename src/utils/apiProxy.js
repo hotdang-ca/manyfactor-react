@@ -229,7 +229,6 @@ export const ChallengeController = {
                 return apiResponse.json();
             })
             .then((parsedApiResponse) => {
-                console.log('parsed api response', parsedApiResponse);
                 const { status, error } = parsedApiResponse;
                 if (error) {
                     throw new Error(error);
@@ -328,9 +327,7 @@ export const AuthController = {
 
         return fetch('/api/auth/signin', options)
             .then((apiResponse) => apiResponse.json())
-            .then((parsedApiResponse) => {
-                console.log('parsedApiResponse', parsedApiResponse);
-                
+            .then((parsedApiResponse) => {                
                 const { credential } = parsedApiResponse;
                 if (!credential) {
                     // didnt work

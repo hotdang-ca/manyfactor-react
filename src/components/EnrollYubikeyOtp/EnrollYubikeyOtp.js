@@ -51,7 +51,6 @@ function EnrollYubikeyOtp(props) {
         CredentialsController.update(token, credential, {
             yubOtp: otp,
         }).then((credentialResponse) => {
-            console.log('new credential', credentialResponse);
             const { credential: newCredential } = credentialResponse;
 
             if (!newCredential.yubikeyIdentifier) {
@@ -64,8 +63,6 @@ function EnrollYubikeyOtp(props) {
                 credential.email,
                 user.id,
             ).then((challengeResponse) => {
-                console.log('challenge response', challengeResponse);
-
                 setCredential(newCredential);
                 setIsLoading(false);
                 setMessage(null);

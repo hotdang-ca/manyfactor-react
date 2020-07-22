@@ -64,7 +64,6 @@ function RedirectsScreen(props) {
             destinationType,
             sourceType,
         }, props.user.id).then((newRedirect) => {
-            console.log(newRedirect);
             setIsSaving(false);
             setCurrentStep('done');
         });

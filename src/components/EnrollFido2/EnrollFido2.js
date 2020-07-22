@@ -31,7 +31,6 @@ function EnrollFido2() {
                 setLoadingMessage(null);
                 setIsLoading(false);
                 setCurrentScreen('validateFido');
-                console.log('response', response);
             });
         });
     }, [credentialOptions]);
