@@ -11,18 +11,19 @@ import {
     StyledSelect,
     Form,
     Input,
-    PaddedFullWidthDiv,
     ChromelessButton,
 } from '../CommonStyles';
 
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
 import { RedirectsController, ChallengeTypes } from '../../utils/apiProxy';
+import { TokenController } from '../../utils/cachedAssets';
 
 const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
 
 function RedirectsScreen(props) {
-    const { isLoading, message, currentScreen, credential } = props;
+    const { message, currentScreen, credential } = props;
+
     const [ currentStep, setCurrentStep ] = useState(null);
     const [ source, setSource ] = useState(null);
     const [ sourceRegion, setSourceRegion ] = useState('any');
@@ -31,6 +32,8 @@ function RedirectsScreen(props) {
     const [ destinationType, setDestinationType ] = useState(null);
     const [ fee, setFee ] = useState(null);
     const [ isSaving, setIsSaving ] = useState(false);
+    const [ isLoading, setIsLoading ] = useState(false);
+    const [ errorMessage, setErrorMessage ] = useState(null);
 
     const history = useHistory();
 
@@ -39,9 +42,22 @@ function RedirectsScreen(props) {
     }
 
     const handleSelectSourceSMSClicked = () => {
-        setSource('3069922727');
-        setSourceType(ChallengeTypes.SMS);
-        setCurrentStep('selectDestinationSettings');
+        // setSource('3069922727');
+        // setSourceType(ChallengeTypes.SMS);
+        // setCurrentStep('selectDestinationSettings');
+        // we will need to issue a number,
+        // and ask the user to wait
+        setIsLoading(true);
+        setErrorMessage(null);
+        RedirectsController.numberRequest(TokenController.fetchToken(), sourceRegion).then((result) => {
+            if (result.status === 'ok') {
+                setIsLoading(false);
+                setCurrentStep('numberRequested');
+            }
+        }).catch((error) => {
+            setIsLoading(false);
+            setErrorMessage(`There was an error: ${error.message}`);
+        });
     }
 
     const handleSelectSourceEmailClicked = () => {
@@ -57,14 +73,14 @@ function RedirectsScreen(props) {
 
     const handleSaveRedirectClicked = () => {
         setIsSaving(true);
+        setErrorMessage(null);
 
         RedirectsController.add({
             source,
             destination,
             destinationType,
             sourceType,
-        }, props.user.id).then((newRedirect) => {
-            console.log(newRedirect);
+        }, props.user.id).then((_) => {
             setIsSaving(false);
             setCurrentStep('done');
         });
@@ -106,6 +122,7 @@ function RedirectsScreen(props) {
     }
 
     const handleDoneClicked = () => {
+        setErrorMessage(null);
         props.onDoneClicked();
     }
 
@@ -184,6 +201,22 @@ function RedirectsScreen(props) {
                         </PaddedContainer>
                     </>
                 )
+            case 'numberRequested':
+                return (
+                    <>
+                        <h3>Number request</h3>
+                        <PaddedContainer>
+                            <p>We've notified the admin to get a number for you in the {sourceRegion.toUpperCase()} region.</p>
+                            <p>We'll let you know when that's all set up for you, and you can return here to complete setup.</p>
+                            <p><strong>In the future</strong>, this process will be automated, and if there were additional fees required, we would arrange to collect those from you.</p>
+                            <p>For now, let's go back.</p>
+                            
+                            <LargeButton onClick={handleDoneClicked}>
+                                Done for now
+                            </LargeButton>
+                        </PaddedContainer>
+                    </>
+                )
             case 'review':
                 return (
                     <>
@@ -253,7 +286,7 @@ function RedirectsScreen(props) {
                             <>
                                 <PaddedContainer>
                                     <p>Select a region:</p>
-                                    <StyledSelect disabled={true} onChange={(e) => setSourceRegion(e.target.value)}>
+                                    <StyledSelect onChange={(e) => setSourceRegion(e.target.value)}>
                                         <option value="any">Doesn't matter</option>
                                         <option value="ab">Alberta</option>
                                         <option value="bc">British Columbia</option>
@@ -267,8 +300,7 @@ function RedirectsScreen(props) {
                                         <option value="pe">Prince Edward Island</option>
                                         <option value="sk">Saskatchewan</option>
                                         <option value="yk">Yukon/North West Territories</option>
-                                    </StyledSelect>                                
-                                    <p>Actually, during the beta, we will use: <strong>{formatSms('3069922727')}</strong></p>
+                                    </StyledSelect>
                                 </PaddedContainer>
                             </>
                             :
@@ -364,7 +396,7 @@ function RedirectsScreen(props) {
                 return (
                     <div>
                         { 
-                            !isLoading && renderRedirectHome()
+                            (!props.isLoading && !isLoading ) && renderRedirectHome()
                         }
                     </div>
                 );
@@ -383,6 +415,13 @@ function RedirectsScreen(props) {
             <div>
                 { isLoading || props.isLoading ? 'Loading...' : message }
             </div>
+
+            { 
+                errorMessage && 
+                <div>
+                    <strong>{ errorMessage }</strong>
+                </div>
+            }
 
             {
                 props.isLoading ? null : renderStep(currentStep)

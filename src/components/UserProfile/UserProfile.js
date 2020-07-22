@@ -36,27 +36,28 @@ function UserProfile() {
 
     useEffect(() => {
         const token = TokenController.fetchToken();
-        if (!token) {
-            history.push('/');
+
+        if (token) {
+            setIsLoading(true);
+            UserController.fetchUserDetails(token).then((result) => {
+                setUser(result.user);
+                setCredential(result.user.credential);
+                setRedirects(result.user.redirects);
+                setToken(token);
+                setIsLoading(false);
+            }).catch((error) => {
+                setIsLoading(false);
+                const errorJsx = 
+                <>
+                    { error.message}<br/>
+                    <button onClick={() => history.push('/auth')}>Log in again.</button>
+                </>
+    
+                setMessage(errorJsx);
+            });
+        } else {
+            history.push('/signed-out');
         }
-
-        setIsLoading(true);
-        UserController.fetchUserDetails(token).then((result) => {
-            setUser(result.user);
-            setCredential(result.user.credential);
-            setRedirects(result.user.redirects);
-            setToken(token);
-            setIsLoading(false);
-        }).catch((error) => {
-            setIsLoading(false);
-            const errorJsx = 
-            <>
-                { error.message}<br/>
-                <button onClick={() => history.push('/auth')}>Log in again.</button>
-            </>
-
-            setMessage(errorJsx);
-        });
     }, []);
 
     const handleAddSmsClicked = () => {
@@ -73,7 +74,7 @@ function UserProfile() {
 
     const handleSignoutClicked = () => {
         TokenController.removeToken();
-        history.push('/');
+        history.push('/signed-out');
     }
 
     const handleFido2Clicked = () => {

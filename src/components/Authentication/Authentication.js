@@ -6,7 +6,18 @@ import { get } from '@github/webauthn-json';
 
 import { AuthController, ChallengeController, ChallengeTypes } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
-import { Form, LargeButton, PaddedContainer, CenteredContainer, Input, ChromelessButton, ErrorMessage } from '../CommonStyles';
+import {
+    FirstThirdContainer,
+    Form,
+    LargeButton,
+    PaddedContainer,
+    CenteredContainer,
+    Input,
+    ChromelessButton,
+    ErrorMessage,
+    LastThirdContainer,
+    LargeBlockText,
+} from '../CommonStyles';
 
 const AppHeader = styled.h1`
   font-size: ${props => props.secondary ? '1.4rem' : '2rem'};
@@ -28,7 +39,7 @@ function Authentication() {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
-    const [enrollmentStep, setEnrollmentStep] = useState(0);
+    const [enrollmentStep, setEnrollmentStep] = useState(-1);
     const [OTP, setOTP] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [loadingMessage, setLoadingMessage] = useState('');
@@ -354,7 +365,7 @@ function Authentication() {
                                 disabled={!canSubmitChallenge}
                             >
                                 Validate
-              </LargeButton>
+                            </LargeButton>
                         </Form>
                     </CenteredContainer>
                 );
@@ -368,7 +379,35 @@ function Authentication() {
                 );
             default:
                 return (
-                    <>Not sure...</>
+                    <>
+                        <PaddedContainer>
+                            <FirstThirdContainer>
+                                <p><LargeBlockText>Passwords as a security mechanism is dead. </LargeBlockText>A password can be easily guessed, be <a target="_blank" href="https://www.troyhunt.com/introducing-306-million-freely-downloadable-pwned-passwords/">made available</a> through the web, and are otherwise a nuisance.</p>
+                                <p>2FA (2-Factor-Authentication) as it exists popularly today is pretty good, but still has their risks, and you end up providing a part of your personal identity (your phone number) to a third party whom you may not trust (nor should you, according to reports of data breaches even amongst the largest, most trust-worthy companies).</p>
+                                <p><strong>Manyfactor.io</strong> is a service that compliments the existing common 2FA infrastructure employed by most services, making it more secure by anonymizing your email or SMS that you provide them, and protecting the corresponding token requests by stronger factors, or even a combination of them.</p>
+                                <p>Our passion is simple: <strong>Eliminate Passwords</strong>, and our goal is to eventually not require this service, and instead help in the cause of declaring the death of the password, and to rush in the era of more secure methods of authentication that <em>already exists</em>, but for variuos reasons, are not yet prevalent.</p>
+                            </FirstThirdContainer>
+                            <LastThirdContainer>
+                                <LargeBlockText>As part of being a Manyfactor.io user, you should be aware that:</LargeBlockText>
+                                <p>
+                                    <ul>
+                                        <li><strong>Your data is safe here.</strong> We employ end-to-end encryption for data in transit (such as the messages you receive), encryption for data-at-rest (such as your email address, phone number, and security tokens), and store the bare minimum about you in order to run the service (your name).</li>
+                                        <li><strong>Billing information</strong> is required everytime you make a purchase through Manyfactor.io, and is protected by the third-party billing service (Stripe), and never transferred or stored by us.</li>
+                                        <li><strong>Authorizations are never stored in the database,</strong> but in a protected memory space, and are removed after use (successfully or unsuccessfully). The hardware is hosted in a protected-access data center (DigitalOcean).</li>
+                                        <li><strong>We will never track you.</strong> We do not emply the use of cookies, and upon accessing your account, we limit the validity time of your session. While this means you may be asked to sign in again after this time has lapsed, this also means that it's safe to access your account on any browser, anywhere, without fear that your login information will be left over. We clean things up nicely for you, should you explicitly choose to Sign Out from your dashboard.</li>
+                                        <li><strong>We will try our best, but there are no guarantees.</strong> We redirect messages automatically and behind the scenes; we employ auto-scaling technologies to handle busy times (such as business-morning logins, and evening-time M2M activities) and perform system maintenance and backups. The server is seldom ever down, but it may be slow on rare occasions.</li>
+                                        <li><strong>You agree to not use Manyfactor.io for activity considered to be illegal or immoral.</strong> While we never store or read the contents of your messages, we are obligated to monitor the platform for suspicious activity, and will first notify you if we have detected something (and potentially suspend your account). If we cannot come to a resolution between us, we will not hesitate to participate with authorities (only upon request).</li>
+                                    </ul>
+                                </p>
+                            </LastThirdContainer>
+                            <CenteredContainer>
+                                <p>With all of that out of the way, we can start by setting up an account.</p>
+                                <LargeButton onClick={() => setEnrollmentStep(0)}>
+                                    I agree, let's Sign Up!
+                                </LargeButton>
+                            </CenteredContainer>
+                        </PaddedContainer>
+                    </>
                 );
         }
     }
@@ -392,11 +431,10 @@ function Authentication() {
 
         // create a user
         AuthController.signUp(email, firstName, lastName).then((signUpResponse) => {
-            console.log('signupResponse', signUpResponse);
-
             const { user } = signUpResponse;
 
             setSub(user.id);
+            setDestination(email);
 
             setErrorMessage();
             setLoadingMessage('Setting up challenge...');
@@ -413,6 +451,11 @@ function Authentication() {
             console.error(error);
             setErrorMessage(error);
         });
+    }
+
+    const handleLoginClicked = () => {
+        setEnrollmentStep(0);
+        setShouldLogin(true);
     }
 
     return (
@@ -444,7 +487,7 @@ function Authentication() {
                             {
                                 shouldLogin
                                     ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create one</ChromelessButton>.</div>)
-                                    : (<div>Already have an account? <ChromelessButton type="button" onClick={() => setShouldLogin(true)}>Login instead</ChromelessButton>.</div>)
+                                    : (<div>Already have an account? <ChromelessButton type="button" onClick={handleLoginClicked}>Login instead</ChromelessButton>.</div>)
                             }
                         </PaddedContainer>
                     )

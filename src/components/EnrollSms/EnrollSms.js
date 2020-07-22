@@ -82,7 +82,7 @@ function EnrollSms() {
     useEffect(() => {
         const token = TokenController.fetchToken();
         if (!token) {
-            history.push('/');
+            history.push('/signed-out');
         }
 
         setMessage('Getting things ready...');

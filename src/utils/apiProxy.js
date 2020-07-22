@@ -114,7 +114,7 @@ export const ChallengeController = {
             .then((apiResponse) => {
                 token = apiResponse.headers.get('x-access-token');
                 if (!token) {
-                    throw new Error('JWT not issued');
+                    throw new Error('There was a problem with login. A JWT was not issued.');
                 }
                 return apiResponse.json();
             })
@@ -229,7 +229,6 @@ export const ChallengeController = {
                 return apiResponse.json();
             })
             .then((parsedApiResponse) => {
-                console.log('parsed api response', parsedApiResponse);
                 const { status, error } = parsedApiResponse;
                 if (error) {
                     throw new Error(error);
@@ -328,9 +327,7 @@ export const AuthController = {
 
         return fetch('/api/auth/signin', options)
             .then((apiResponse) => apiResponse.json())
-            .then((parsedApiResponse) => {
-                console.log('parsedApiResponse', parsedApiResponse);
-                
+            .then((parsedApiResponse) => {                
                 const { credential } = parsedApiResponse;
                 if (!credential) {
                     // didnt work
@@ -449,6 +446,28 @@ export const RedirectsController = {
             .then((apiResponse) => '')
             .then((_) => {
                 return;
+            }).catch((error) => {
+                // not sure what error looks like yet
+                throw new Error(error);
+            });
+    },
+
+    numberRequest: (token, region) => {
+        const decoded = decodeJwt(token);
+        const { sub } = decoded;
+
+        const options = {
+            method: 'post',
+            headers: getHeaders(token),
+            body: JSON.stringify({
+                region,
+            }),
+        }
+
+        return fetch(`/api/users/${sub}/redirects/request-sms`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((_) => {
+                return {status: 'ok'}
             }).catch((error) => {
                 // not sure what error looks like yet
                 throw new Error(error);

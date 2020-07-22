@@ -1,5 +1,21 @@
 import styled from 'styled-components';
 
+export const FirstThirdContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding-right: 25vw;
+`;
+
+export const LastThirdContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding-left: 25vw;
+`;
+
 /**
  * A large, primary-action button
  */
