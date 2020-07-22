@@ -8,6 +8,7 @@ import EnrollSms from '../EnrollSms/EnrollSms';
 import FrontEnd from '../FrontEnd/FrontEnd';
 import EnrollYubikeyOtp from '../EnrollYubikeyOtp/EnrollYubikeyOtp';
 import EnrollFido2 from '../EnrollFido2/EnrollFido2';
+import SignedOut from '../Authentication/SignedOut';
 
 function MainRouter() {
     return (
@@ -33,6 +34,10 @@ function MainRouter() {
                     <Authentication />
                 </Route>
                 
+                <Route path="/signed-out">
+                    <SignedOut />
+                </Route>
+
                 <Route path="/">
                     <FrontEnd />
                 </Route>

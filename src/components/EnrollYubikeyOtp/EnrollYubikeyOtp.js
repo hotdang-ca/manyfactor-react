@@ -62,7 +62,7 @@ function EnrollYubikeyOtp(props) {
             ChallengeController.newYubikeyOtp(
                 credential.email,
                 user.id,
-            ).then((challengeResponse) => {
+            ).then((_) => {
                 setCredential(newCredential);
                 setIsLoading(false);
                 setMessage(null);

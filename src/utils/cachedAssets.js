@@ -4,7 +4,7 @@ export const TokenController = {
     // TODO: set as a cookie; local storage is more prone to interception
     fetchToken: () => {
         const tokenString = sessionStorage.getItem(TOKEN_KEY);
-        return tokenString || null;
+        return tokenString || undefined;
     },
 
     storeToken: (token) => {
