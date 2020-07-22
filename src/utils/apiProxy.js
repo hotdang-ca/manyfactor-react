@@ -114,7 +114,7 @@ export const ChallengeController = {
             .then((apiResponse) => {
                 token = apiResponse.headers.get('x-access-token');
                 if (!token) {
-                    throw new Error('JWT not issued');
+                    throw new Error('There was a problem with login. A JWT was not issued.');
                 }
                 return apiResponse.json();
             })
