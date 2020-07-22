@@ -38,7 +38,7 @@ function EnrollFido2() {
     useEffect(() => {
         const token = TokenController.fetchToken();
         if (!token) {
-            history.push('/');
+            history.push('/signed-out');
         }
 
         setIsLoading(true);

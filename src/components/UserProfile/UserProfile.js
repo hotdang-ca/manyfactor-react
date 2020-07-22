@@ -74,7 +74,7 @@ function UserProfile() {
 
     const handleSignoutClicked = () => {
         TokenController.removeToken();
-        history.push('/');
+        history.push('/signed-out');
     }
 
     const handleFido2Clicked = () => {

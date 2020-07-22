@@ -450,5 +450,27 @@ export const RedirectsController = {
                 // not sure what error looks like yet
                 throw new Error(error);
             });
+    },
+
+    numberRequest: (token, region) => {
+        const decoded = decodeJwt(token);
+        const { sub } = decoded;
+
+        const options = {
+            method: 'post',
+            headers: getHeaders(token),
+            body: JSON.stringify({
+                region,
+            }),
+        }
+
+        return fetch(`/api/users/${sub}/redirects/request-sms`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((_) => {
+                return {status: 'ok'}
+            }).catch((error) => {
+                // not sure what error looks like yet
+                throw new Error(error);
+            });
     }
 }

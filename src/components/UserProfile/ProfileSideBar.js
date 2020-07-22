@@ -74,10 +74,10 @@ function ProfileSideBar(props) {
             </MenuItem>
 
             <MenuItem
-                active={current === FACTORS_MENU || props.current === FACTORS_MENU}
-                onClick={handleFactorsClicked}
+                active={current === REDIRECTS_MENU || props.current === REDIRECTS_MENU}
+                onClick={handleRedirectsClicked}
             >
-                Security Factors
+                Redirects
             </MenuItem>
 
             <MenuItem
@@ -88,10 +88,10 @@ function ProfileSideBar(props) {
             </MenuItem>
 
             <MenuItem
-                active={current === REDIRECTS_MENU || props.current === REDIRECTS_MENU}
-                onClick={handleRedirectsClicked}
+                active={current === FACTORS_MENU || props.current === FACTORS_MENU}
+                onClick={handleFactorsClicked}
             >
-                Redirects
+                Login Security
             </MenuItem>
 
             <MenuItem

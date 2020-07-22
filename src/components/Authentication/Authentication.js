@@ -33,8 +33,7 @@ const AppHeader = styled.h1`
 `;
 
 function Authentication() {
-    const [email,
-        setEmail] = useState('');
+    const [email, setEmail] = useState('');
     const [sms, setSms] = useState(null);
     const [sub, setSub] = useState('');
     const [firstName, setFirstName] = useState('');
