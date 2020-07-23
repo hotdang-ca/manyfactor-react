@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useHistory } from 'react-router-dom';
 
-import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU, AUTHENTICATOR_MENU } from './ProfileSideBar';
+import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU, AUTHENTICATOR_MENU, REQUESTS_MENU } from './ProfileSideBar';
 import FactorsScreen from './FactorsScreen';
 import SignoutScreen from './SignoutScreen';
 
@@ -11,6 +11,7 @@ import RedirectsScreen from '../Redirects/RedirectsScreen';
 import { TokenController } from '../../utils/cachedAssets';
 import { UserController } from '../../utils/apiProxy';
 import UserProfileScreen from './UserProfileScreen';
+import TwoFactorRequestsScreen from './TwoFactorRequestsScreen';
 
 const MainContent = styled.div`
     width: 80vw;
@@ -126,6 +127,16 @@ function UserProfile() {
     }
     const renderCurrentScreen = (currentScreen) => {
         switch (currentScreen) {
+            case REQUESTS_MENU:
+                return (
+                    <>
+                        <TwoFactorRequestsScreen
+                            user={user}
+                            currentScreen={currentScreen}
+                            isLoading={isLoading}
+                        />
+                    </>
+                )
             case AUTHENTICATOR_MENU:
                 return (
                     <>

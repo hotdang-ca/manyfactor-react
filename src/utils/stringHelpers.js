@@ -1,4 +1,4 @@
-import { REDIRECTS_MENU, DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU } from "../components/UserProfile/ProfileSideBar";
+import { REDIRECTS_MENU, DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REQUESTS_MENU } from "../components/UserProfile/ProfileSideBar";
 
 export const formatSms = (sms) => {
     if (!sms || !sms.length === 10) {
@@ -23,6 +23,8 @@ export const nameForCurrentScreen = (currentScreen) => {
             return 'Factors';
         case LOGOUT_MENU:
             return 'Sign Out';
+        case REQUESTS_MENU:
+            return 'Two Factor Requests';
         default:
             return 'Manyfactor.io';
     }

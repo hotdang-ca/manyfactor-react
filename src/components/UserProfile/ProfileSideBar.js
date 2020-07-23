@@ -33,6 +33,7 @@ export const REDIRECTS_MENU = 'redirects';
 export const DETAILS_MENU = 'userDetails';
 export const LOGOUT_MENU = 'logout';
 export const AUTHENTICATOR_MENU = 'authenticator';
+export const REQUESTS_MENU = 'requestsMenu';
 
 
 function ProfileSideBar(props) {
@@ -63,6 +64,11 @@ function ProfileSideBar(props) {
         props.onCurrentClicked(AUTHENTICATOR_MENU);
     }
 
+    const handleRequestsClicked = () => {
+        setCurrent(REQUESTS_MENU);
+        props.onCurrentClicked(REQUESTS_MENU);
+    }
+
     return (
         <SideBarContainer>
             <h2>Manyfactor.io</h2>
@@ -71,6 +77,13 @@ function ProfileSideBar(props) {
                 onClick={handleUserDetailsClicked}
             >
                 User Details
+            </MenuItem>
+
+            <MenuItem
+                active={current === REQUESTS_MENU || props.current === REQUESTS_MENU}
+                onClick={handleRequestsClicked}
+            >
+                2FA Requests
             </MenuItem>
 
             <MenuItem

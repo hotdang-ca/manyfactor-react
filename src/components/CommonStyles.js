@@ -1,5 +1,11 @@
 import styled from 'styled-components';
 
+export const BoxContainer = styled.div`
+  padding: 32px;
+  border: 1px solid #efefef;
+  margin: 16px auto;
+`;
+
 export const FirstThirdContainer = styled.div`
   display: flex;
   flex-direction: column;
