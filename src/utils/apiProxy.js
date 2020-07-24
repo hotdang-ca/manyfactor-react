@@ -414,6 +414,42 @@ export const UserController = {
 }
 
 export const RedirectsController = {
+    deleteOpenRequest: (token, redirectId) => {
+        const options = {
+            method: 'delete',
+            headers: getHeaders(token),
+        };
+
+        return fetch(`/api/webhooks/${redirectId}`, options)
+            .then((_) => '')
+            .then((_) => {
+                return {status: 'ok'};
+            }).catch((error) => {
+                throw new Error(error);
+            });
+    },
+
+    listOpenRedirects: (token, redirectId) => {
+        const options = {
+            method: 'get',
+            headers: getHeaders(token),
+        };
+
+        return fetch(`/api/webhooks/${redirectId}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse;
+                // const { redirect } = parsedApiResponse;
+                // if (redirect) {
+                //     return redirect;
+                // }
+                // throw new Error('There was no response');
+            }).catch((error) => {
+                // not sure what error looks like yet
+                throw new Error(error);
+            });
+    },
+
     // TODO: also require token
     add: (payload, userId) => {
         const options = {

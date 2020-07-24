@@ -125,6 +125,7 @@ function UserProfile() {
             setMessage(errorJsx);
         });
     }
+    
     const renderCurrentScreen = (currentScreen) => {
         switch (currentScreen) {
             case REQUESTS_MENU:
@@ -134,6 +135,9 @@ function UserProfile() {
                             user={user}
                             currentScreen={currentScreen}
                             isLoading={isLoading}
+                            redirects={redirects}
+                            onScreenChanged={(screen) => setCurrentScreen(REDIRECTS_MENU)}
+                            onRedirectDeleted={handleUserUpdated}
                         />
                     </>
                 )
