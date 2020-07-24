@@ -40,6 +40,9 @@ function FactorsScreen(props) {
     }
 
     const renderFactorOptions = (credential) => {
+        if (!credential) {
+
+        }
         const { email, sms, yubikeyIdentifier, fidoCredentialId } = credential;
         const { preferredLoginMethod } = props;
 
@@ -70,6 +73,16 @@ function FactorsScreen(props) {
                 </div>
             )
         });
+    }
+
+    if (!props.credential) {
+        return (
+        <>
+            <div>
+                <h2>{ nameForCurrentScreen(props.currentScreen) }</h2>
+            </div>
+            <p>No credentials were returned.</p>
+        </>);
     }
 
     return (

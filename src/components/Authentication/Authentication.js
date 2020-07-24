@@ -41,6 +41,7 @@ function Authentication() {
     const [errorMessage, setErrorMessage] = useState('');
     const [enrollmentStep, setEnrollmentStep] = useState(-1);
     const [OTP, setOTP] = useState('');
+    const [ isValidating, setIsValidating ] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [loadingMessage, setLoadingMessage] = useState('');
     const [canSubmitChallenge, setCanSubmitChallenge] = useState(false);
@@ -109,6 +110,7 @@ function Authentication() {
             return;
         }
 
+        setIsValidating(true);
         get(credentialResponse).then((result) => {
             setLoadingMessage('Validating challenge response...');
 
@@ -122,22 +124,25 @@ function Authentication() {
                     setIsLoading(false);
                     setLoadingMessage(null);
                     setErrorMessage(null);
-
+                    setIsValidating(false);
                     setEnrollmentStep(2);
                     setIsSignedIn(true);
                 } else {
                     setIsLoading(false);
                     setLoadingMessage(null);
+                    setIsValidating(false);
                     setErrorMessage('There was an error. Try again.');
                 }
             }).catch((err) => {
                 setIsLoading(false);
                 setLoadingMessage(null);
+                setIsValidating(false);
                 setErrorMessage(`Verification Error: ${err.message}`);
             });
         }).catch((err) => {
             setIsLoading(false);
             setLoadingMessage(null);
+            setIsValidating(false);
             setErrorMessage(`Local Challenge Error: ${err.message}`);
         });
     }
@@ -303,6 +308,7 @@ function Authentication() {
                                     <LargeButton
                                         type="button"
                                         onClick={handleFidoChallengeClicked}
+                                        disabled={isValidating}
                                     >
                                         Validate
                                     </LargeButton>
