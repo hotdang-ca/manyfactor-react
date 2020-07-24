@@ -5,7 +5,8 @@ export const ChallengeTypes = {
     EMAIL: 'email',
     DEVICE: 'device',
     YUBIKEYOTP: 'yubikey-otp',
-    FIDO: 'fido'
+    FIDO: 'fido',
+    KEEP: 'keep',
 };
 
 const getHeaders = (token) => {

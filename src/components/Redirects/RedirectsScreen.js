@@ -102,6 +102,9 @@ function RedirectsScreen(props) {
         } else if (value === ChallengeTypes.SMS) {
             setDestinationType(ChallengeTypes.SMS);
             setDestination(SOURCE_SMS);
+        } else if (value === ChallengeTypes.KEEP) {
+            setDestinationType(ChallengeTypes.KEEP);
+            setDestination('Kept on the Server');
         }
     }
 
@@ -142,9 +145,22 @@ function RedirectsScreen(props) {
         }
 
         const redirectsJsx = redirects.map((redirect) => {
-            const sourceJsx = redirect.sourceType === ChallengeTypes.SMS ? formatSms(redirect.source) : redirect.source;
-            const destinationJsx = redirect.destinationType === ChallengeTypes.SMS ? formatSms(redirect.destination) : redirect.destination;
-
+            const sourceJsx = redirect.sourceType === ChallengeTypes.SMS 
+                ? formatSms(redirect.source) 
+                : redirect.source;
+            
+            let destinationJsx;
+            switch (redirect.destinationType) {
+                case ChallengeTypes.SMS:
+                    destinationJsx = formatSms(redirect.destination);
+                    break;
+                case ChallengeTypes.KEEP:
+                    destinationJsx = <>Kept on the server</>;
+                    break;
+                default:
+                    destinationJsx = redirect.destination   
+            }
+            
             return (
                 <FlexRow key={redirect.id}>
                     <div style={{ width: '100%'}}>
@@ -159,13 +175,13 @@ function RedirectsScreen(props) {
                     <div>
                         <FlexRow>
                             <ChromelessButton>
-                                update
+                                Update
                             </ChromelessButton>
                             &nbsp;|&nbsp;
                             <ChromelessButton
                                 onClick={() => handleDeleteRedirect(redirect.id)}
                             >
-                                delete
+                                Delete
                             </ChromelessButton>
                         </FlexRow>
                     </div>
@@ -226,7 +242,19 @@ function RedirectsScreen(props) {
                         </h3>
                         <PaddedContainer>
                             <p>You have chosen an incoming {sourceType} 2FA request that will be delivered to <strong>{(sourceType === ChallengeTypes.EMAIL ? source : formatSms(source))}</strong>.</p>
-                            <p>We will redirect that message to your {destinationType} at <strong>{(destinationType === ChallengeTypes.EMAIL ? destination : formatSms(destination))}</strong>.</p>
+
+                            { 
+                                destinationType === ChallengeTypes.KEEP && <p>We will keep those messages on the server. Login again to view them.</p>
+                            }
+
+                            {
+                                destinationType === ChallengeTypes.SMS && <p>We will redirect that message to your mobile phone at <strong>{formatSms(destination)}</strong>.</p>
+                            }
+
+                            {
+                                destinationType === ChallengeTypes.EMAIL && <p>We will redirect that message to your {destinationType} at <strong>{ChallengeTypes.EMAIL}</strong>.</p>
+                            }                            
+
                             <p>There will be a fee of <strong>${fee || '0.00'}</strong></p>
                         </PaddedContainer>
                         <PaddedContainer>
@@ -249,16 +277,29 @@ function RedirectsScreen(props) {
                 return (
                     <>    
                         <h3>Configure the destination</h3>
-                        <p>We will send incoming messages to <strong>{ (destinationType === ChallengeTypes.SMS ? formatSms(destination) : destination )|| <>the value below</>}</strong></p>
 
-                        <Form>
-                            <Input
-                                type="email"
-                                placeholder="your email address"
-                                onChange={(e) => setDestination(e.target.value)}
-                                value={destination === SOURCE_EMAIL ? '' : destination}
-                            />
-                        </Form>
+                        {
+                            destinationType === ChallengeTypes.KEEP
+                            ? 
+                                <>
+                                    <p>We will keep these messages on the server. You will need to login every time you want to view them.</p>
+                                    <p>This keeps those types of messages safely guarded, provided your account has a sufficient level of security.</p>
+                                    <p>In the future, this option will also allow you to view your 2FA requests from your mobile device using an App.</p>
+                                </>
+                            :
+                            <>
+                                <p>We will send incoming messages to <strong>{ (destinationType === ChallengeTypes.SMS ? formatSms(destination) : destination ) || <>the value below</>}</strong></p>
+
+                                <Form>
+                                    <Input
+                                        type="email"
+                                        placeholder="your email address"
+                                        onChange={(e) => setDestination(e.target.value)}
+                                        value={destination === SOURCE_EMAIL ? '' : destination}
+                                    />
+                                </Form>
+                            </>
+                        }
 
                         <PaddedContainer>
                             <FlexRow>
@@ -372,6 +413,7 @@ function RedirectsScreen(props) {
                                         onChange={handleDestinationChanged}
                                     >
                                         <option value="">-- select --</option>
+                                        <option value={ChallengeTypes.KEEP}>Keep the message here</option>
                                         { credential?.email && <option value={credential.email}>Your Email Address ({credential.email})</option> }
                                         <option value={ChallengeTypes.EMAIL}>A custom Email Address</option>
                                         { credential?.sms && <option value={credential.sms}>Your SMS ({formatSms(credential.sms)})</option> }
@@ -416,7 +458,7 @@ function RedirectsScreen(props) {
                 <ul>
                     <li>Click the button below</li>
                     <li>Choose how to receive a two-factor code (an Email, or an SMS)</li>
-                    <li>Select where to deliver it (A personal email address, or personal SMS</li>
+                    <li>Select where to deliver it (A personal email address, a personal SMS, or just keep on the server (<strong>recommended</strong>).</li>
                     <li>A <strong>premium feature</strong> in the future will be to allow you to deliver it to a GROUP of people (eg, to two or more personal SMS or Email addresses)</li>
                 </ul>
             </div>
