@@ -12,10 +12,7 @@ import { TokenController } from '../../utils/cachedAssets';
 import { UserController } from '../../utils/apiProxy';
 import UserProfileScreen from './UserProfileScreen';
 import TwoFactorRequestsScreen from './TwoFactorRequestsScreen';
-
-const MainContent = styled.div`
-    width: 80vw;
-`;
+import { ScreenContainer, MainContent } from '../CommonStyles';
 
 const UserProfileContainer = styled.div`
     display: flex;
@@ -143,11 +140,11 @@ function UserProfile() {
                 )
             case AUTHENTICATOR_MENU:
                 return (
-                    <>
+                    <ScreenContainer>
                         <h2>Cloud Authenticator</h2>
                         <p>This is where your cloud authenticator lives, providing TOTP authentication, with safe backup in the cloud</p>
                         <p>As you can see, we're not quite set up yet.</p>
-                    </>
+                    </ScreenContainer>
                 );
             case REDIRECTS_MENU:
                 return (

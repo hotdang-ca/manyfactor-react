@@ -13,6 +13,7 @@ import {
     Input,
     ChromelessButton,
     BoxContainer,
+    ScreenContainer,
 } from '../CommonStyles';
 
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
@@ -166,12 +167,13 @@ function RedirectsScreen(props) {
                     <div style={{ width: '100%'}}>
                         <strong>{sourceJsx}</strong>
                     </div>
-                    <div style={{ width: '50%'}}>
+                    <div style={{ width: '100%'}}>
                         is forwarded to
                     </div>
                     <div style={{ width: '100%'}}>
                         <strong>{destinationJsx}</strong>
                     </div>
+                    
                     <div>
                         <FlexRow>
                             <ChromelessButton>
@@ -446,7 +448,7 @@ function RedirectsScreen(props) {
         }
     }
     return (
-        <>
+        <ScreenContainer>
             <div>
                 <h2> { nameForCurrentScreen(currentScreen) }</h2>
             </div>
@@ -477,7 +479,7 @@ function RedirectsScreen(props) {
             {
                 props.isLoading ? null : renderStep(currentStep)
             }
-        </>
+        </ScreenContainer>
     );
 }
 

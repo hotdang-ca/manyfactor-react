@@ -1,12 +1,12 @@
 import React from 'react';
 import { nameForCurrentScreen } from '../../utils/stringHelpers';
-import { CodeArea } from '../CommonStyles';
+import { CodeArea, ScreenContainer } from '../CommonStyles';
 
 function UserProfileScreen(props) {
     const { currentScreen, user, isLoading, message, token } = props;
 
     return (
-        <>
+        <ScreenContainer>
             <div>
                 <h2>{ nameForCurrentScreen(currentScreen) }</h2>
             </div>
@@ -36,7 +36,7 @@ function UserProfileScreen(props) {
                     </div> */}
                 </>
             }
-        </>
+        </ScreenContainer>
     );
 }
 

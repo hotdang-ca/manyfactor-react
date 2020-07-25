@@ -3,6 +3,7 @@ import { nameForCurrentScreen } from '../../utils/stringHelpers';
 import TwoFactorRequests from '../TwoFactorRequests/TwoFactorRequests';
 import { RedirectsController } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
+import { MainContent, ScreenContainer } from '../CommonStyles';
 
 function TwoFactorRequestsScreen(props) {
 
@@ -60,7 +61,7 @@ function TwoFactorRequestsScreen(props) {
     }, props.redirects);
 
     return (
-        <div>
+        <ScreenContainer>
             <h2>{ nameForCurrentScreen(props.currentScreen) }</h2>
             
             { props.errorMessage || errorMessage }
@@ -74,7 +75,7 @@ function TwoFactorRequestsScreen(props) {
                     onDeleteRequestClicked={handleDeleteRequestClicked}
                 />
             }
-        </div>
+        </ScreenContainer>
     )
 }
 

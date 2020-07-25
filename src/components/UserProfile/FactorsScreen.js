@@ -1,7 +1,7 @@
 import React from 'react';
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
 import styled from 'styled-components';
-import { SmallButton, PaddedContainer } from '../CommonStyles';
+import { SmallButton, PaddedContainer, ScreenContainer, FactorSelectionType } from '../CommonStyles';
 import { ChallengeTypes, UserController } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
 
@@ -63,30 +63,30 @@ function FactorsScreen(props) {
         return usedFactors.map((factor) => {
             let isPreferred = preferredLoginMethod === factor.type
             return (
-                <div
+                <FactorSelectionType
                     key={factor.type}
                     tabIndex={0}
+                    isPreferred={isPreferred}
                     onClick={() => handlePreferredMethodChanged(factor.type)}
-                    style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 16, margin: 16, width: 128, height: 128, borderRadius: 8, borderWidth: isPreferred ? 3 : 1, borderStyle: 'solid', fontWeight: isPreferred ? 'bold' : 'regular' }}
                 >
                     { factor.type }
-                </div>
+                </FactorSelectionType>
             )
         });
     }
 
     if (!props.credential) {
         return (
-        <>
+        <ScreenContainer>
             <div>
                 <h2>{ nameForCurrentScreen(props.currentScreen) }</h2>
             </div>
             <p>No credentials were returned.</p>
-        </>);
+        </ScreenContainer>);
     }
 
     return (
-        <>
+        <ScreenContainer>
             <div>
                 <h2>{ nameForCurrentScreen(props.currentScreen) }</h2>
             </div>
@@ -174,7 +174,7 @@ function FactorsScreen(props) {
                     </PaddedContainer>
                 </>
             }
-        </>
+        </ScreenContainer>
     );
 }
 

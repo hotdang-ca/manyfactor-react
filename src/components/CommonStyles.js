@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, {css} from 'styled-components';
 
 export const BoxContainer = styled.div`
   padding: 32px;
@@ -12,6 +12,10 @@ export const FirstThirdContainer = styled.div`
   justify-content: flex-start;
   align-items: flex-start;
   padding-right: 25vw;
+
+  @media screen and (max-width: 480px) {
+    padding-right: 0;
+  }
 `;
 
 export const LastThirdContainer = styled.div`
@@ -20,6 +24,10 @@ export const LastThirdContainer = styled.div`
   justify-content: flex-start;
   align-items: flex-start;
   padding-left: 25vw;
+
+  @media screen and (max-width: 480px) {
+    padding-left: 0;
+  }
 `;
 
 /**
@@ -64,6 +72,11 @@ export const MainContent = styled.div`
     align-items: center;
 `;
 
+export const ScreenContainer = styled.div`
+    @media screen and (max-width: 414px) {
+      margin-top: 64px;
+    }
+`;
 /**
  * A gray div with code within; like a <pre> but with auto-wrap
  */
@@ -107,8 +120,45 @@ export const FlexRow = styled.div`
   flex-direction: row;
   align-items: center;
   justify-content: space-around;
+
+  
+  @media screen and (max-width: 414px) {
+    flex-direction: column !important;
+    > div {
+      text-align: center;
+
+      > div {
+        flex-direction: row !important;
+      }
+    }
+
+    margin: 16px auto;
+  }
 `;
 
+
+export const FactorSelectionType = styled.div`
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  margin: 16px;
+  width: 128px;
+  height: 128px;
+  border-radius: 8px;
+  border-width: 1px;
+  border-style: solid;
+
+  ${(props) => props.isPreferred && css`border-width: 3px !important;`}
+  ${(props) => props.isPreferred && css`font-weight: bold;`}
+
+  @media screen and (max-width: 414px) {
+    width: 64px;
+    height: 64px;
+  }
+`;
 /**
  * Standard full-width DIV
  */
