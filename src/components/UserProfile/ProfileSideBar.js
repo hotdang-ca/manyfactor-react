@@ -44,6 +44,24 @@ const MenuItem = styled.button`
     `}
 `;
 
+const MobileOnlyMenuItem = styled.button`
+    font-family: QuickSand;
+    font-weight: 100;
+    font-size: 1rem;
+    border: none;
+    width: 100%;
+    text-align: right;
+    background-color: rgba(0,0,0,0);
+    line-height: 2rem;
+    ${(props) => props.active && css`
+        font-weight: bold;
+    `}
+
+    @media screen and (min-width: 414px) {
+        display: none;
+    }
+`;
+
 export const FACTORS_MENU = 'factors';
 export const REDIRECTS_MENU = 'redirects';
 export const DETAILS_MENU = 'userDetails';
@@ -141,11 +159,11 @@ function ProfileSideBar(props) {
                 Sign Out
             </MenuItem>
 
-            <MenuItem
+            <MobileOnlyMenuItem
                 onClick={() => setIsShrinked(!isShrinked)}
             >
-                { isShrinked ? 'Show Menu' : 'Hide Menu' }
-            </MenuItem>
+                <strong>{ isShrinked ? 'Show Menu' : 'Hide Menu' }</strong>
+            </MobileOnlyMenuItem>
         </SideBarContainer>
     );
 }

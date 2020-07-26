@@ -151,7 +151,20 @@ function FactorsScreen(props) {
                         </CredentialSet>
 
                         <CredentialSet>
-                            <CredentialLabel>Device:</CredentialLabel> 
+                            <CredentialLabel>TPM Hardware:</CredentialLabel> 
+                            <CredentialValue>
+                                { 
+                                // TODO: this should be the device manfacturer, at some point...
+                                    <>
+                                        { props.credential?.tpmFidoHardware ? 'Enrolled' : 'not set' }
+                                    </>
+                                }
+                                &nbsp;<SmallButton disabled={true} onClick={props.onFido2Clicked}>{props.credential?.fidoCredentialId ? 'Change' : 'Add' }</SmallButton>
+                            </CredentialValue>
+                        </CredentialSet>
+
+                        <CredentialSet>
+                            <CredentialLabel>Mobile Device:</CredentialLabel> 
                             <CredentialValue>
                                 { 
                                     props.credential?.device 
@@ -164,14 +177,21 @@ function FactorsScreen(props) {
                             </CredentialValue>
                         </CredentialSet>
                     
-                </CredentialSetContainer>
-                    <PaddedContainer>
-                        <h3>Preferred Login Factor</h3>
-                        <p>You can set your preferred login factor:</p>
-                        <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
-                            { renderFactorOptions(props.credential) }
-                        </div>
-                    </PaddedContainer>
+                    </CredentialSetContainer>
+                
+                    <h3>Preferred Login Factor</h3>
+                    <p>You can set your preferred login factor:</p>
+                    <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap' }}>
+                        { renderFactorOptions(props.credential) }
+                    </div>
+                
+                    <h3>Secondary Login Factor</h3>
+                    <p>You can set up an additional factor required for logging in. This is called <strong>Multi-factor Authentication</strong> or MFA.</p> 
+                    <p>We're still setting this up; but, when finished, you'll be able to select from any of your primary factors, as well as neat things like IP-Address, Geolocation, and many others that are suitable for a secondary factor.</p>
+
+                    <h3>Backup Login Factor</h3>
+                    <p>If you forget, or no longer have access to your primary login factor, this will allow to to specify your backup factor.</p>
+                    <p>It's not quite built yet; but this will be done soon.</p>
                 </>
             }
         </ScreenContainer>
