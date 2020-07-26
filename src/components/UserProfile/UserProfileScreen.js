@@ -1,12 +1,12 @@
 import React from 'react';
 import { nameForCurrentScreen } from '../../utils/stringHelpers';
-import { CodeArea } from '../CommonStyles';
+import { CodeArea, ScreenContainer } from '../CommonStyles';
 
 function UserProfileScreen(props) {
     const { currentScreen, user, isLoading, message, token } = props;
 
     return (
-        <>
+        <ScreenContainer>
             <div>
                 <h2>{ nameForCurrentScreen(currentScreen) }</h2>
             </div>
@@ -36,7 +36,14 @@ function UserProfileScreen(props) {
                     </div> */}
                 </>
             }
-        </>
+
+            <h3>What next?</h3>
+            <p>To further secure your account login, head to the <strong>Login Security</strong> screen.</p>
+            <p>To set up a 2FA redirector (allowing you to use an account we set you up with, instead of your personal email or phone), head to the <strong>Redirects</strong> screen.</p>
+            <p>To see 2FA requests you've received, head to the <strong>2FA Requests</strong> screen.</p>
+            <p>To set up your Manyfactor Authenticator, head to the <strong>Cloud Authenticator</strong> screen.</p>
+
+        </ScreenContainer>
     );
 }
 

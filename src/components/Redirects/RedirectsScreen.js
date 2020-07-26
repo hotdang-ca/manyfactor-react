@@ -13,6 +13,7 @@ import {
     Input,
     ChromelessButton,
     BoxContainer,
+    ScreenContainer,
 } from '../CommonStyles';
 
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
@@ -25,7 +26,7 @@ const SOURCE_SMS = 'sms-challenge';
 function RedirectsScreen(props) {
     const { message, currentScreen, credential } = props;
 
-    const [ currentStep, setCurrentStep ] = useState(null);
+    const [ currentStep, setCurrentStep ] = useState();
     const [ source, setSource ] = useState(null);
     const [ sourceRegion, setSourceRegion ] = useState('any');
     const [ destination, setDestination] = useState(null);
@@ -132,8 +133,10 @@ function RedirectsScreen(props) {
 
     const handleDeleteRedirect = (redirectId) => {
         if (window.confirm('Are you sure you want to delete this?')) {
+            setIsLoading(true);
             RedirectsController.delete(redirectId, props.user.id).then((_) => {
                 props.onUserUpdated();
+                setIsLoading(false);
             });
         }
     }
@@ -166,15 +169,18 @@ function RedirectsScreen(props) {
                     <div style={{ width: '100%'}}>
                         <strong>{sourceJsx}</strong>
                     </div>
-                    <div style={{ width: '50%'}}>
+                    <div style={{ width: '100%'}}>
                         is forwarded to
                     </div>
                     <div style={{ width: '100%'}}>
                         <strong>{destinationJsx}</strong>
                     </div>
+
                     <div>
                         <FlexRow>
-                            <ChromelessButton>
+                            <ChromelessButton
+                                onClick={() => window.alert('Woops. Can\'t update yet. Instead, you should delete this factor, and set up another one.')}
+                            >
                                 Update
                             </ChromelessButton>
                             &nbsp;|&nbsp;
@@ -202,6 +208,7 @@ function RedirectsScreen(props) {
             </>
         )
     }
+
     const renderStep = (currentStep) => {
         switch (currentStep) {
             case 'done':
@@ -438,29 +445,26 @@ function RedirectsScreen(props) {
             default:
                 return (
                     <div>
-                        { 
-                            (!props.isLoading && !isLoading ) && renderRedirectHome()
-                        }
+                        <p><strong>Redirects</strong> are the flagship feature of Manyfactor.io. With a redirect, you can receive an anonymous email or phone number to receive two-factor-authentication requests from services, and have them stored in your account, able to receive only when you are logged in.</p>
+                        <p>Optionally, we can also forward these two-factor requests to one of the validated destinations you have setup in <strong>Login Security</strong>.</p>
+                        <p>To set up a redirect:</p>
+                        <ul>
+                            <li>Click the button below</li>
+                            <li>Choose how to receive a two-factor code (an Email, or an SMS)</li>
+                            <li>Select where to deliver it (A personal email address, a personal SMS, or just keep on the server (<strong>recommended</strong>).</li>
+                            <li>A <strong>premium feature</strong> in the future will be to allow you to deliver it to a GROUP of people (eg, to two or more personal SMS or Email addresses)</li>
+                        </ul>
+
+                        { renderRedirectHome() }
                     </div>
                 );
         }
     }
+
     return (
-        <>
+        <ScreenContainer>
             <div>
                 <h2> { nameForCurrentScreen(currentScreen) }</h2>
-            </div>
-
-            <div>
-                <p><strong>Redirects</strong> are the flagship feature of Manyfactor.io. With a redirect, you can receive an anonymous email or phone number to receive two-factor-authentication requests from services, and have them stored in your account, able to receive only when you are logged in.</p>
-                <p>Optionally, we can also forward these two-factor requests to one of the validated destinations you have setup in <strong>Login Security</strong>.</p>
-                <p>To set up a redirect:</p>
-                <ul>
-                    <li>Click the button below</li>
-                    <li>Choose how to receive a two-factor code (an Email, or an SMS)</li>
-                    <li>Select where to deliver it (A personal email address, a personal SMS, or just keep on the server (<strong>recommended</strong>).</li>
-                    <li>A <strong>premium feature</strong> in the future will be to allow you to deliver it to a GROUP of people (eg, to two or more personal SMS or Email addresses)</li>
-                </ul>
             </div>
 
             <div>
@@ -473,11 +477,11 @@ function RedirectsScreen(props) {
                     <strong>{ errorMessage }</strong>
                 </div>
             }
-
+            
             {
                 props.isLoading ? null : renderStep(currentStep)
             }
-        </>
+        </ScreenContainer>
     );
 }
 
