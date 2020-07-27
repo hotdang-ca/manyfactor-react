@@ -2,10 +2,13 @@ import React, { useState } from 'react';
 import randomWords from 'random-words';
 import { useHistory, Link } from 'react-router-dom';
 
+import { nameForCurrentScreen, formatSms, cleanNumber } from '../../utils/stringHelpers';
+import { RedirectsController, ChallengeTypes, NumbersController } from '../../utils/apiProxy';
+import { TokenController } from '../../utils/cachedAssets';
+
 import {
     LargeButton,
     PaddedContainer,
-    LargeBlockText,
     FlexRow,
     FullWidthDiv,
     StyledSelect,
@@ -16,9 +19,6 @@ import {
     ScreenContainer,
 } from '../CommonStyles';
 
-import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
-import { RedirectsController, ChallengeTypes } from '../../utils/apiProxy';
-import { TokenController } from '../../utils/cachedAssets';
 
 const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
@@ -36,6 +36,8 @@ function RedirectsScreen(props) {
     const [ isSaving, setIsSaving ] = useState(false);
     const [ isLoading, setIsLoading ] = useState(false);
     const [ errorMessage, setErrorMessage ] = useState(null);
+    const [ isFindingNumber, setIsFindingNumber ] = useState(false);
+    const [ foundNumber, setFoundNumber ] = useState(null);
 
     const history = useHistory();
 
@@ -44,18 +46,15 @@ function RedirectsScreen(props) {
     }
 
     const handleSelectSourceSMSClicked = () => {
-        // setSource('3069922727');
-        // setSourceType(ChallengeTypes.SMS);
-        // setCurrentStep('selectDestinationSettings');
-        // we will need to issue a number,
-        // and ask the user to wait
-        setIsLoading(true);
+        setIsFindingNumber(true);
         setErrorMessage(null);
-        RedirectsController.numberRequest(TokenController.fetchToken(), sourceRegion).then((result) => {
-            if (result.status === 'ok') {
-                setIsLoading(false);
-                setCurrentStep('numberRequested');
-            }
+
+        NumbersController.searchNumber(sourceRegion).then((result) => {
+            setIsFindingNumber(false);
+            setSourceType(ChallengeTypes.SMS);
+            setFoundNumber(result.phoneNumber);
+            setCurrentStep('numberRequested');
+
         }).catch((error) => {
             setIsLoading(false);
             setErrorMessage(`There was an error: ${error.message}`);
@@ -77,14 +76,24 @@ function RedirectsScreen(props) {
         setIsSaving(true);
         setErrorMessage(null);
 
-        RedirectsController.add({
-            source,
-            destination,
-            destinationType,
-            sourceType,
-        }, props.user.id).then((_) => {
+        NumbersController.purchaseNumber(TokenController.fetchToken(), foundNumber).then((purchaseResult) => {            
+            if (purchaseResult) {
+                RedirectsController.add({
+                    source,
+                    destination,
+                    destinationType,
+                    sourceType,
+                }, props.user.id).then((_) => {
+                    setIsSaving(false);
+                    setCurrentStep('done');
+                });
+            } else {
+                setIsSaving(false);
+                setErrorMessage('Touble purchasing number.');
+            }
+        }).catch((err) => {
+            setErrorMessage('Trouble Purchasing number: ', err.message);
             setIsSaving(false);
-            setCurrentStep('done');
         });
     }
 
@@ -139,6 +148,11 @@ function RedirectsScreen(props) {
                 setIsLoading(false);
             });
         }
+    }
+
+    const handleSelectDestinationClicked = () => {
+        setSource(cleanNumber(foundNumber));
+        setCurrentStep('selectDestinationSettings');
     }
 
     const renderRedirectHome = () => {
@@ -229,15 +243,29 @@ function RedirectsScreen(props) {
                 return (
                     <>
                         <h3>Number request</h3>
+                        
+                        <div>
+                            {
+                                isFindingNumber
+                                ? 'Searching for a number...'
+                                : <>Found a great number: { formatSms(cleanNumber(foundNumber)) }</>
+                            }
+                        </div>
+
                         <PaddedContainer>
-                            <p>We've notified the admin to get a number for you in the {sourceRegion.toUpperCase()} region.</p>
-                            <p>We'll let you know when that's all set up for you, and you can return here to complete setup.</p>
-                            <p><strong>In the future</strong>, this process will be automated, and if there were additional fees required, we would arrange to collect those from you.</p>
-                            <p>For now, let's go back.</p>
-                            
-                            <LargeButton onClick={handleDoneClicked}>
-                                Done for now
+                            <LargeButton onClick={handleSelectDestinationClicked}>
+                                Next
                             </LargeButton>
+                        </PaddedContainer>
+                        <PaddedContainer>   
+                            <ChromelessButton onClick={handleSelectSourceSMSClicked}>
+                                I want a different number...
+                            </ChromelessButton>
+                        </PaddedContainer>
+                        <PaddedContainer>
+                            <ChromelessButton onClick={() => setCurrentStep('selectSourceSettings')}>
+                                Back
+                            </ChromelessButton>
                         </PaddedContainer>
                     </>
                 )
@@ -248,7 +276,7 @@ function RedirectsScreen(props) {
                             Review your Redirect
                         </h3>
                         <PaddedContainer>
-                            <p>You have chosen an incoming {sourceType} 2FA request that will be delivered to <strong>{(sourceType === ChallengeTypes.EMAIL ? source : formatSms(source))}</strong>.</p>
+                            <p>You have chosen an incoming {sourceType} 2FA request that will be delivered to <strong>{(sourceType === ChallengeTypes.EMAIL ? source : formatSms(source)) }</strong>.</p>
 
                             { 
                                 destinationType === ChallengeTypes.KEEP && <p>We will keep those messages on the server. Login again to view them.</p>
@@ -333,24 +361,29 @@ function RedirectsScreen(props) {
                         { 
                             sourceType === ChallengeTypes.SMS ?
                             <>
-                                <PaddedContainer>
-                                    <p>Select a region:</p>
-                                    <StyledSelect onChange={(e) => setSourceRegion(e.target.value)}>
-                                        <option value="any">Doesn't matter</option>
-                                        <option value="ab">Alberta</option>
-                                        <option value="bc">British Columbia</option>
-                                        <option value="mb">Manitoba</option>
-                                        <option value="nb">New Brunswick</option>
-                                        <option value="nf">Newfoundland/Labrador</option>
-                                        <option value="ns">Nova Scotia</option>
-                                        <option value="nt">Nunavut</option>
-                                        <option value="on">Ontario</option>
-                                        <option value="qc">Quebec</option>
-                                        <option value="pe">Prince Edward Island</option>
-                                        <option value="sk">Saskatchewan</option>
-                                        <option value="yk">Yukon/North West Territories</option>
-                                    </StyledSelect>
-                                </PaddedContainer>
+                                {
+                                    isFindingNumber 
+                                    ? <>Finding a number in { sourceRegion.toUpperCase() }...</>
+                                    : 
+                                        <PaddedContainer>
+                                            <p>Select a region:</p>
+                                            <StyledSelect onChange={(e) => setSourceRegion(e.target.value)}>
+                                                <option value="any">Doesn't matter</option>
+                                                <option value="ab">Alberta</option>
+                                                <option value="bc">British Columbia</option>
+                                                <option value="mb">Manitoba</option>
+                                                <option value="nb">New Brunswick</option>
+                                                <option value="nf">Newfoundland/Labrador</option>
+                                                <option value="ns">Nova Scotia</option>
+                                                <option value="nt">Nunavut</option>
+                                                <option value="on">Ontario</option>
+                                                <option value="qc">Quebec</option>
+                                                <option value="pe">Prince Edward Island</option>
+                                                <option value="sk">Saskatchewan</option>
+                                                <option value="yk">Yukon/North West Territories</option>
+                                            </StyledSelect>
+                                        </PaddedContainer>
+                                }
                             </>
                             :
                             <>

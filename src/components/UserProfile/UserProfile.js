@@ -162,7 +162,6 @@ function UserProfile() {
                         <p>As you can see, we're not quite set up yet.</p>
                     </>
                 );
-
             case DETAILS_MENU:
                 return (
                     <UserProfileScreen

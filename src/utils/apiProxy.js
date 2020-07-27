@@ -488,26 +488,52 @@ export const RedirectsController = {
                 throw new Error(error);
             });
     },
+}
 
-    numberRequest: (token, region) => {
-        const decoded = decodeJwt(token);
-        const { sub } = decoded;
+export const NumbersController = {
+    deleteNumber: (token, number) => {
+        const options = {
+            method: 'delete',
+            headers: getHeaders(token),
+        };
 
+        return fetch(`/api/numbers/${number}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse;
+            }).catch((error) => {
+                throw new Error(error.message);
+            });
+    },
+
+    searchNumber: (region) => {
+        const options = {
+            method: 'get',
+            headers: getHeaders(),
+        };
+
+        return fetch(`/api/numbers/${region}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse;
+            }).catch((err) => {
+                throw new Error(err.message);
+            });
+    },
+
+    purchaseNumber: (token, phoneNumber) => {
         const options = {
             method: 'post',
             headers: getHeaders(token),
-            body: JSON.stringify({
-                region,
-            }),
         }
 
-        return fetch(`/api/users/${sub}/redirects/request-sms`, options)
+        return fetch(`/api/numbers/purchase/${phoneNumber}`, options)
             .then((apiResponse) => apiResponse.json())
-            .then((_) => {
-                return {status: 'ok'}
-            }).catch((error) => {
-                // not sure what error looks like yet
-                throw new Error(error);
+            .then((parsedApiResponse) => {
+                console.log('react got a response', parsedApiResponse);
+                return parsedApiResponse;
+            }).catch((err) => {
+                throw new Error(err.message);
             });
     }
 }
