@@ -14,7 +14,6 @@ const SideBarContainer = styled.div`
         position: absolute;
         top: 0px;
         left: 0px;
-        background-color: white;
         border-right: 1px solid #000;
         border-bottom: 1px solid #000;
         border-left: 1px solid #000;
@@ -22,7 +21,7 @@ const SideBarContainer = styled.div`
     
     ${(props) => props.shrink 
     ? css`
-        top: -270px !important;
+        top: -370px !important;
         width: initial;
         `
     : css`
@@ -68,10 +67,20 @@ export const DETAILS_MENU = 'userDetails';
 export const LOGOUT_MENU = 'logout';
 export const AUTHENTICATOR_MENU = 'authenticator';
 export const REQUESTS_MENU = 'requestsMenu';
+export const TEAM_MENU = 'teamsMenu';
+export const AUDIT_MENU = 'security-audit';
+export const PROVIDER_MENU = 'provider-menu';
 
 function ProfileSideBar(props) {
     const [ current, setCurrent ] = useState(DETAILS_MENU);
     const [ isShrinked, setIsShrinked ] = useState(false);
+
+    const color = localStorage.getItem('color') || 'black';
+    
+    const userStyle = {
+        color : color === 'dark-mode' ? 'white' : color,
+        backgroundColor: color === 'dark-mode' ? '#1e1f29' : 'white',
+    };
 
     const handleMenuItemClicked = () => {
         setIsShrinked(true);
@@ -113,13 +122,35 @@ function ProfileSideBar(props) {
         props.onCurrentClicked(REQUESTS_MENU);
     }
 
+    const handleAuditClicked = () => {
+        handleMenuItemClicked();
+        setCurrent(AUDIT_MENU);
+        props.onCurrentClicked(AUDIT_MENU);
+    }
+
+    const handlePremiumClicked = () => {
+        handleMenuItemClicked();
+        setCurrent(PROVIDER_MENU);
+        props.onCurrentClicked(PROVIDER_MENU);
+    }
+
+    const handleTeamClicked = () => {
+        handleMenuItemClicked();
+        setCurrent(TEAM_MENU);
+        props.onCurrentClicked(TEAM_MENU);
+    }
+
     return (
-        <SideBarContainer shrink={isShrinked}>
+        <SideBarContainer
+            shrink={isShrinked}
+            style={userStyle}
+        >
             <h2>Manyfactor.io</h2>
             
             <MenuItem
                 active={current === DETAILS_MENU || props.current === DETAILS_MENU}
                 onClick={handleUserDetailsClicked}
+                style={userStyle}
             >
                 User Details
             </MenuItem>
@@ -127,6 +158,7 @@ function ProfileSideBar(props) {
             <MenuItem
                 active={current === REQUESTS_MENU || props.current === REQUESTS_MENU}
                 onClick={handleRequestsClicked}
+                style={userStyle}
             >
                 2FA Requests
             </MenuItem>
@@ -134,6 +166,7 @@ function ProfileSideBar(props) {
             <MenuItem
                 active={current === REDIRECTS_MENU || props.current === REDIRECTS_MENU}
                 onClick={handleRedirectsClicked}
+                style={userStyle}
             >
                 Redirects
             </MenuItem>
@@ -141,6 +174,7 @@ function ProfileSideBar(props) {
             <MenuItem
                 active={current === AUTHENTICATOR_MENU || props.current === AUTHENTICATOR_MENU}
                 onClick={handleAuthenticatorClicked}
+                style={userStyle}
             >
                 Cloud Authenticator
             </MenuItem>
@@ -148,19 +182,46 @@ function ProfileSideBar(props) {
             <MenuItem
                 active={current === FACTORS_MENU || props.current === FACTORS_MENU}
                 onClick={handleFactorsClicked}
+                style={userStyle}
             >
                 Login Security
             </MenuItem>
 
             <MenuItem
+                active={current === TEAM_MENU || props.current === TEAM_MENU}
+                onClick={handleTeamClicked}
+                style={userStyle}
+            >
+                Team Security
+            </MenuItem>
+
+            <MenuItem
+                active={current === AUDIT_MENU || props.current === AUDIT_MENU}
+                onClick={handleAuditClicked}
+                style={userStyle}
+            >
+                Audit Trail
+            </MenuItem>
+
+            <MenuItem
+                active={current === PROVIDER_MENU || props.current === PROVIDER_MENU}
+                onClick={handlePremiumClicked}
+                style={userStyle}
+            >
+                Services
+            </MenuItem>
+
+            <MenuItem
                 active={current === LOGOUT_MENU || props.current === LOGOUT_MENU}
                 onClick={handleLogoutClicked}
+                style={userStyle}
             >
                 Sign Out
             </MenuItem>
 
             <MobileOnlyMenuItem
                 onClick={() => setIsShrinked(!isShrinked)}
+                style={userStyle}
             >
                 <strong>{ isShrinked ? 'Show Menu' : 'Hide Menu' }</strong>
             </MobileOnlyMenuItem>

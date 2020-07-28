@@ -11,37 +11,41 @@ import EnrollFido2 from '../EnrollFido2/EnrollFido2';
 import SignedOut from '../Authentication/SignedOut';
 
 function MainRouter() {
+    const color = localStorage.getItem('color') || 'black';
+
     return (
         <BrowserRouter>
-            <Switch>
-                <Route path="/me/enroll-sms" exact={true}>
-                    <EnrollSms />
-                </Route>
+                <div id="theme-provider" style={{ color : color === 'dark-mode' ? 'white' : color, backgroundColor: color === 'dark-mode' ? '#1e1f29' : 'white' }}>
+                <Switch>
+                    <Route path="/me/enroll-sms" exact={true}>
+                        <EnrollSms />
+                    </Route>
 
-                <Route path="/me/enroll-yubikeyotp" exact={true}>
-                    <EnrollYubikeyOtp />
-                </Route>
+                    <Route path="/me/enroll-yubikeyotp" exact={true}>
+                        <EnrollYubikeyOtp />
+                    </Route>
 
-                <Route path="/me/enroll-fido2" exact={true}>
-                    <EnrollFido2 />
-                </Route>
+                    <Route path="/me/enroll-fido2" exact={true}>
+                        <EnrollFido2 />
+                    </Route>
 
-                <Route path="/me" exact={true}>
-                    <UserProfile />
-                </Route>
+                    <Route path="/me" exact={true}>
+                        <UserProfile />
+                    </Route>
 
-                <Route path="/auth">
-                    <Authentication />
-                </Route>
-                
-                <Route path="/signed-out">
-                    <SignedOut />
-                </Route>
+                    <Route path="/auth">
+                        <Authentication />
+                    </Route>
+                    
+                    <Route path="/signed-out">
+                        <SignedOut />
+                    </Route>
 
-                <Route path="/">
-                    <FrontEnd />
-                </Route>
-            </Switch>
+                    <Route path="/">
+                        <FrontEnd />
+                    </Route>
+                </Switch>
+            </div>
         </BrowserRouter>
     )
 }

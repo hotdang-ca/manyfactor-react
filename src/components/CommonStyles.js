@@ -73,6 +73,8 @@ export const MainContent = styled.div`
 `;
 
 export const ScreenContainer = styled.div`
+    align-items: flex-start;
+    width: 100%;
     @media screen and (max-width: 414px) {
       margin-top: 64px;
     }

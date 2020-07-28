@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useHistory } from 'react-router-dom';
 
-import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU, AUTHENTICATOR_MENU, REQUESTS_MENU } from './ProfileSideBar';
+import ProfileSideBar, { DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REDIRECTS_MENU, AUTHENTICATOR_MENU, REQUESTS_MENU, TEAM_MENU, AUDIT_MENU, PROVIDER_MENU } from './ProfileSideBar';
 import FactorsScreen from './FactorsScreen';
 import SignoutScreen from './SignoutScreen';
 
@@ -17,7 +17,7 @@ import { ScreenContainer, MainContent } from '../CommonStyles';
 const UserProfileContainer = styled.div`
     display: flex;
     flex-direction: row;
-    height: 100vh;
+    min-height: 100vh;
     padding: 0 16px;
 `;
 
@@ -125,9 +125,34 @@ function UserProfile() {
     
     const renderCurrentScreen = (currentScreen) => {
         switch (currentScreen) {
+            case TEAM_MENU: 
+                return (
+                    <ScreenContainer>
+                        <h3>Teams</h3>
+                        <p>This is where you can manage the details of other users in your care.</p>
+                        <p>This is not a current beta feature, but is coming soon.</p>
+                    </ScreenContainer>
+                );
+            case AUDIT_MENU:
+                return (
+                    <ScreenContainer>
+                        <h3>Audit Trail</h3>
+                        <p>This is where you can see the log of various events in your account, such as incoming and outgoing messages, login attempts, and the location these happened.</p>
+                        <p>You can also choose to have these delivered to somewhere specific.</p>
+                        <p>This feature is coming soon, and will be opt-in.</p>
+                    </ScreenContainer>
+                );
+            case PROVIDER_MENU:
+                return (
+                    <ScreenContainer>
+                        <h3>Manyfactor.io-as-a-Service</h3>
+                        <p>This is where you can enroll in the premium feature where Manyfactor.io can provide various levels of Federated, Oauth2, or SAML authentication-and-authorization-as-a-service</p>
+                        <p>This is not a current beta feature, but will be ready for the final launch.</p>
+                    </ScreenContainer>
+                );
             case REQUESTS_MENU:
                 return (
-                    <>
+                    <ScreenContainer>
                         <TwoFactorRequestsScreen
                             user={user}
                             currentScreen={currentScreen}
@@ -136,14 +161,14 @@ function UserProfile() {
                             onScreenChanged={(screen) => setCurrentScreen(REDIRECTS_MENU)}
                             onRedirectDeleted={handleUserUpdated}
                         />
-                    </>
+                    </ScreenContainer>
                 )
             case AUTHENTICATOR_MENU:
                 return (
                     <ScreenContainer>
                         <h2>Cloud Authenticator</h2>
                         <p>This is where your cloud authenticator lives, providing TOTP authentication, with safe backup in the cloud</p>
-                        <p>As you can see, we're not quite set up yet.</p>
+                        <p>This will be a beta feature, but is not quite ready yet.</p>
                     </ScreenContainer>
                 );
             case REDIRECTS_MENU:
@@ -159,7 +184,6 @@ function UserProfile() {
                             onDoneClicked={handleRedirectAdded}
                             onUserUpdated={handleUserUpdated}
                         />
-                        <p>As you can see, we're not quite set up yet.</p>
                     </>
                 );
             case DETAILS_MENU:

@@ -75,7 +75,7 @@ function FactorsScreen(props) {
         });
     }
 
-    if (!props.credential) {
+    if (!props.credential && !props.isLoading) {
         return (
         <ScreenContainer>
             <div>
@@ -102,7 +102,7 @@ function FactorsScreen(props) {
             {
                 props.isLoading ? 'Loading...' : 
                 <>
-                    <CredentialSetContainer>
+                    <CredentialSetContainer style={{ color: 'black' }}>
                         <CredentialSet>
                             <CredentialLabel>Email:</CredentialLabel>
                             <CredentialValue>{ props.credential?.email || 'not set' }</CredentialValue>

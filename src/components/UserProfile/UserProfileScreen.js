@@ -1,6 +1,6 @@
 import React from 'react';
 import { nameForCurrentScreen } from '../../utils/stringHelpers';
-import { CodeArea, ScreenContainer } from '../CommonStyles';
+import { ScreenContainer } from '../CommonStyles';
 
 function UserProfileScreen(props) {
     const { currentScreen, user, isLoading, message, token } = props;
@@ -28,6 +28,50 @@ function UserProfileScreen(props) {
                             { user?.firstName }&nbsp;
                             { user?.lastName }
                         </p>
+                    </div>
+
+                    <div>
+                        <h3>Favorite Colour</h3>
+                        <p>
+                            Express yourself! Pick a colour!
+                        </p>
+                        <div style={{ width: '100%', display: 'flex', flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap',  }}>
+                            {
+                            [
+                                'black',
+                                'red',
+                                'blue',
+                                'orange',
+                                'fuchsia',
+                                'navy',
+                                'tan',
+                                'teal',
+                                'dark-mode'
+                            ].map((color) => (
+                                <div 
+                                    key={color}
+                                    style={{
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        display: 'flex',
+                                        textAlign: 'center',
+                                        margin: 8,
+                                        padding: 8,
+                                        width: 64,
+                                        height: 64,
+                                        backgroundColor: color === 'dark-mode' ? 'black' : color,
+                                        borderColor: 'black',
+                                        borderWidth: 1,
+                                        borderStyle: 'solid',
+                                        cursor: 'pointer',
+                                        borderRadius: 8,
+                                    }}
+                                    onClick={() => { localStorage.setItem('color', color); window.location.href = '/me'; }}
+                                >
+                                    <span style={{ color: 'white', fontWeight: 'bold' }}>{color}</span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
 
                     {/* <div>
