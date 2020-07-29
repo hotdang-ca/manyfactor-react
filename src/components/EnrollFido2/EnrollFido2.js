@@ -9,7 +9,6 @@ function EnrollFido2() {
     const [ currentScreen, setCurrentScreen ] = useState(null);
     const [ isLoading, setIsLoading ] = useState(false);
     const [ credential, setCredential ] = useState(null);
-    const [ token, setToken ] = useState(null);
     const [ user, setUser ] = useState(null);
     const [ message, setMessage ] = useState(null);
     const [ credentialOptions, setCredentialOptions ] = useState(null);
@@ -45,7 +44,6 @@ function EnrollFido2() {
         UserController.fetchUserDetails(token).then((result) => {
             setCredential(result.user.credential);
             setUser(result.user);
-            setToken(token);
             setIsLoading(false);
         }).catch((error) => {
             setIsLoading(false);

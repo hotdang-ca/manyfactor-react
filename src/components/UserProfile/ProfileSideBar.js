@@ -10,7 +10,7 @@ const SideBarContainer = styled.div`
     margin: 0 16px;
     transition: top 0.5s;
 
-    @media screen and (max-width: 414px) {
+    @media screen and (max-width: 451px) {
         position: absolute;
         top: 0px;
         left: 0px;
@@ -56,7 +56,7 @@ const MobileOnlyMenuItem = styled.button`
         font-weight: bold;
     `}
 
-    @media screen and (min-width: 414px) {
+    @media screen and (min-width: 451px) {
         display: none;
     }
 `;
@@ -75,7 +75,7 @@ function ProfileSideBar(props) {
     const [ current, setCurrent ] = useState(DETAILS_MENU);
     const [ isShrinked, setIsShrinked ] = useState(false);
 
-    const color = localStorage.getItem('color') || 'black';
+    const color = localStorage.getItem('io.manyfactor.THEME') || 'black';
     
     const userStyle = {
         color : color === 'dark-mode' ? 'white' : color,

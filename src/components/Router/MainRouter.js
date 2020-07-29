@@ -11,11 +11,11 @@ import EnrollFido2 from '../EnrollFido2/EnrollFido2';
 import SignedOut from '../Authentication/SignedOut';
 
 function MainRouter() {
-    const color = localStorage.getItem('color') || 'black';
+    const color = localStorage.getItem('io.manyfactor.THEME') || 'black';
 
     return (
         <BrowserRouter>
-                <div id="theme-provider" style={{ color : color === 'dark-mode' ? 'white' : color, backgroundColor: color === 'dark-mode' ? '#1e1f29' : 'white' }}>
+                <div id="theme-provider" style={{ minHeight: '100vh', minWidth: '100vw', maxWidth: '100vw', color : color === 'dark-mode' ? 'white' : color, backgroundColor: color === 'dark-mode' ? '#1e1f29' : 'white' }}>
                 <Switch>
                     <Route path="/me/enroll-sms" exact={true}>
                         <EnrollSms />
@@ -33,7 +33,7 @@ function MainRouter() {
                         <UserProfile />
                     </Route>
 
-                    <Route path="/auth">
+                    <Route path="/auth/:action">
                         <Authentication />
                     </Route>
                     

@@ -13,7 +13,7 @@ export const FirstThirdContainer = styled.div`
   align-items: flex-start;
   padding-right: 25vw;
 
-  @media screen and (max-width: 480px) {
+  @media screen and (max-width: 451px) {
     padding-right: 0;
   }
 `;
@@ -25,7 +25,7 @@ export const LastThirdContainer = styled.div`
   align-items: flex-start;
   padding-left: 25vw;
 
-  @media screen and (max-width: 480px) {
+  @media screen and (max-width: 451px) {
     padding-left: 0;
   }
 `;
@@ -75,7 +75,7 @@ export const MainContent = styled.div`
 export const ScreenContainer = styled.div`
     align-items: flex-start;
     width: 100%;
-    @media screen and (max-width: 414px) {
+    @media screen and (max-width: 451px) {
       margin-top: 64px;
     }
 `;
@@ -124,7 +124,7 @@ export const FlexRow = styled.div`
   justify-content: space-around;
 
   
-  @media screen and (max-width: 414px) {
+  @media screen and (max-width: 451px) {
     flex-direction: column !important;
     > div {
       text-align: center;
@@ -156,7 +156,7 @@ export const FactorSelectionType = styled.div`
   ${(props) => props.isPreferred && css`border-width: 3px !important;`}
   ${(props) => props.isPreferred && css`font-weight: bold;`}
 
-  @media screen and (max-width: 414px) {
+  @media screen and (max-width: 451px) {
     width: 64px;
     height: 64px;
   }

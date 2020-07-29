@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import OTPInput from 'otp-input-react';
-import { useHistory } from 'react-router-dom';
+import { useHistory, useRouteMatch } from 'react-router-dom';
 import { get } from '@github/webauthn-json';
 
 import { AuthController, ChallengeController, ChallengeTypes } from '../../utils/apiProxy';
@@ -20,13 +20,12 @@ import {
 } from '../CommonStyles';
 
 const AppHeader = styled.h1`
-  font-size: ${props => props.secondary ? '1.4rem' : '2rem'};
-  color: ${props => props.secondary ? 'red' : 'black'};
+  font-size: ${props => props.secondary ? '1.4rem' : '2rem'};  
   font-weight: ${props => props.secondary ? 'bold' : 'regular'};
   ${props => props.secondary && `
     font-weight: bold;
     line-height: 1rem;
-    background: black;
+    
     width: 100%;
     text-align: center;
     padding: 16px;`}
@@ -53,6 +52,17 @@ function Authentication() {
     const [ loginMethod, setLoginMethod ] = useState(null);
 
     const history = useHistory();
+    const match = useRouteMatch();
+
+    useEffect(() => {
+        if (match.params && match.params.action) {
+            setEnrollmentStep(0);
+            setShouldLogin(match.params.action === 'login');
+        }
+    }, [match.params.action]);
+
+    
+
 
     const otpChanged = (input) => {
         setOTP(input);
@@ -395,16 +405,15 @@ function Authentication() {
                             </FirstThirdContainer>
                             <LastThirdContainer>
                                 <LargeBlockText>As part of being a Manyfactor.io user, you should be aware that:</LargeBlockText>
-                                <p>
-                                    <ul>
-                                        <li><strong>Your data is safe here.</strong> We employ end-to-end encryption for data in transit (such as the messages you receive), encryption for data-at-rest (such as your email address, phone number, and security tokens), and store the bare minimum about you in order to run the service (your name).</li>
-                                        <li><strong>Billing information</strong> is required everytime you make a purchase through Manyfactor.io, and is protected by the third-party billing service (Stripe), and never transferred or stored by us.</li>
-                                        <li><strong>Authorizations are never stored in the database,</strong> but in a protected memory space, and are removed after use (successfully or unsuccessfully). The hardware is hosted in a protected-access data center (DigitalOcean).</li>
-                                        <li><strong>We will never track you.</strong> We do not emply the use of cookies, and upon accessing your account, we limit the validity time of your session. While this means you may be asked to sign in again after this time has lapsed, this also means that it's safe to access your account on any browser, anywhere, without fear that your login information will be left over. We clean things up nicely for you, should you explicitly choose to Sign Out from your dashboard.</li>
-                                        <li><strong>We will try our best, but there are no guarantees.</strong> We redirect messages automatically and behind the scenes; we employ auto-scaling technologies to handle busy times (such as business-morning logins, and evening-time M2M activities) and perform system maintenance and backups. The server is seldom ever down, but it may be slow on rare occasions.</li>
-                                        <li><strong>You agree to not use Manyfactor.io for activity considered to be illegal or immoral.</strong> While we never store or read the contents of your messages, we are obligated to monitor the platform for suspicious activity, and will first notify you if we have detected something (and potentially suspend your account). If we cannot come to a resolution between us, we will not hesitate to participate with authorities (only upon request).</li>
-                                    </ul>
-                                </p>
+                                
+                                <ul>
+                                    <li><strong>Your data is safe here.</strong> We employ end-to-end encryption for data in transit (such as the messages you receive), encryption for data-at-rest (such as your email address, phone number, and security tokens), and store the bare minimum about you in order to run the service (your name).</li>
+                                    <li><strong>Billing information</strong> is required everytime you make a purchase through Manyfactor.io, and is protected by the third-party billing service (Stripe), and never transferred or stored by us.</li>
+                                    <li><strong>Authorizations are never stored in the database,</strong> but in a protected memory space, and are removed after use (successfully or unsuccessfully). The hardware is hosted in a protected-access data center (DigitalOcean).</li>
+                                    <li><strong>We will never track you.</strong> We do not emply the use of cookies, and upon accessing your account, we limit the validity time of your session. While this means you may be asked to sign in again after this time has lapsed, this also means that it's safe to access your account on any browser, anywhere, without fear that your login information will be left over. We clean things up nicely for you, should you explicitly choose to Sign Out from your dashboard.</li>
+                                    <li><strong>We will try our best, but there are no guarantees.</strong> We redirect messages automatically and behind the scenes; we employ auto-scaling technologies to handle busy times (such as business-morning logins, and evening-time M2M activities) and perform system maintenance and backups. The server is seldom ever down, but it may be slow on rare occasions.</li>
+                                    <li><strong>You agree to not use Manyfactor.io for activity considered to be illegal or immoral.</strong> While we never store or read the contents of your messages, we are obligated to monitor the platform for suspicious activity, and will first notify you if we have detected something (and potentially suspend your account). If we cannot come to a resolution between us, we will not hesitate to participate with authorities (only upon request).</li>
+                                </ul>
                             </LastThirdContainer>
                             <CenteredContainer>
                                 <p>With all of that out of the way, we can start by setting up an account.</p>
@@ -461,7 +470,13 @@ function Authentication() {
 
     const handleLoginClicked = () => {
         setEnrollmentStep(0);
-        setShouldLogin(true);
+        // setShouldLogin(true);
+        history.push('/auth/login');
+    }
+
+    const handleSignupClicked = () => {
+        setEnrollmentStep(0);
+        history.push('/auth/signup');
     }
 
     return (
@@ -492,7 +507,7 @@ function Authentication() {
                         <PaddedContainer>
                             {
                                 shouldLogin
-                                    ? (<div>Need an account? <ChromelessButton type="button" onClick={() => setShouldLogin(false)}>Create one</ChromelessButton>.</div>)
+                                    ? (<div>Need an account? <ChromelessButton type="button" onClick={handleSignupClicked}>Create one</ChromelessButton>.</div>)
                                     : (<div>Already have an account? <ChromelessButton type="button" onClick={handleLoginClicked}>Login instead</ChromelessButton>.</div>)
                             }
                         </PaddedContainer>

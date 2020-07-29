@@ -66,7 +66,7 @@ function UserProfileScreen(props) {
                                         cursor: 'pointer',
                                         borderRadius: 8,
                                     }}
-                                    onClick={() => { localStorage.setItem('color', color); window.location.href = '/me'; }}
+                                    onClick={() => { localStorage.setItem('io.manyfactor.THEME', color); window.location.href = '/me'; }}
                                 >
                                     <span style={{ color: 'white', fontWeight: 'bold' }}>{color}</span>
                                 </div>
