@@ -1,12 +1,12 @@
 import React from 'react';
 import { CenteredContainer, ChromelessButton } from '../CommonStyles';
-import { Link, useHistory } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 
 import logo from '../logo.png';
 
 function FrontEnd() {
     const history = useHistory();
-    
+
     return (
         <CenteredContainer>
             <img src={logo} alt="Manyfactor.io"/>
