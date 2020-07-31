@@ -6,7 +6,7 @@ function SignedOut() {
     const history = useHistory();
 
     const handleSignInClicked = () => {
-        history.push('/auth');
+        history.push('/auth/login');
     }
 
     return (

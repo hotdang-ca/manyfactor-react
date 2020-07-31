@@ -25,7 +25,7 @@ function TwoFactorRequests(props) {
 
     return(
         <>
-            <p>These are your current 2FA requests. Click to view; delete when you're done.</p>
+            <p>These are your current 2FA requests. Click to view; delete when you're done. They are also cleared out periodically.</p>
             {
                 props.requests && props.requests.length
                     ? renderActiveRequests(props.requests) 

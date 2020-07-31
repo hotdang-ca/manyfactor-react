@@ -56,12 +56,15 @@ function Authentication() {
 
     useEffect(() => {
         if (match.params && match.params.action) {
-            setEnrollmentStep(0);
-            setShouldLogin(match.params.action === 'login');
+            const isLogin = match.params.action === 'login';
+
+            if (isLogin) {
+                setEnrollmentStep(0);
+            }
+
+            setShouldLogin(isLogin);
         }
     }, [match.params.action]);
-
-    
 
 
     const otpChanged = (input) => {

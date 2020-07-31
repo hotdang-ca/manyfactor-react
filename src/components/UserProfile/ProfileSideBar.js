@@ -160,7 +160,7 @@ function ProfileSideBar(props) {
                 onClick={handleRequestsClicked}
                 style={userStyle}
             >
-                2FA Requests
+                2FA Inbox
             </MenuItem>
 
             <MenuItem
