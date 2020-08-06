@@ -38,7 +38,7 @@ function RedirectsScreen(props) {
     const [ errorMessage, setErrorMessage ] = useState(null);
     const [ isFindingNumber, setIsFindingNumber ] = useState(false);
     const [ foundNumber, setFoundNumber ] = useState(null);
-
+    
     const history = useHistory();
 
     const handleSelectRedirectTypesClicked = () => {
@@ -357,9 +357,10 @@ function RedirectsScreen(props) {
                     <>
                         <h3>Configure the source</h3>
                         <p>You have selected { sourceType } as the source.</p>
-                        
-                        { 
-                            sourceType === ChallengeTypes.SMS ?
+                        {
+                            props.user.phoneNumbers && props.user.phoneNumbers.length && sourceType === ChallengeTypes.SMS
+                            ? <p><strong>You already have a purchased number. During the beta, consider just using the one number.</strong></p>
+                            :  sourceType === ChallengeTypes.SMS ?
                             <>
                                 {
                                     isFindingNumber 
@@ -399,7 +400,7 @@ function RedirectsScreen(props) {
 
                                 <LargeButton
                                     onClick={sourceType === ChallengeTypes.SMS ? handleSelectSourceSMSClicked : handleSelectSourceEmailClicked}
-                                    disabled={!sourceRegion}
+                                    disabled={!sourceRegion || (sourceType === ChallengeTypes.SMS && props.user.phoneNumbers && props.user.phoneNumbers.length)}
                                 >
                                     Next
                                 </LargeButton>
