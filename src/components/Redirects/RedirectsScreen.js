@@ -427,6 +427,8 @@ function RedirectsScreen(props) {
                             </div>
                             <div>
                                 <em><strong>Provider options coming soon!</strong></em>
+                                <p>The point of selecting a provider is to simplify the wizard -- some providers only send 2FA over Email, or may have some options for which we can recommend options for.</p>
+                                <p>Additionally, some providers send a 2FA only via an SMS Shortcode (Eg, Twitter, for instance), and some send using a VoIP 10 digit code (Eg, DigitalOcean). We can receive VoIP codes for free; but to receive a short code, we will have to provision a real cellular number, which will incur a charge.</p>
                             </div>
                         </BoxContainer>
                         
@@ -472,6 +474,10 @@ function RedirectsScreen(props) {
                                 >
                                     Next
                                 </LargeButton>
+                            </FlexRow>
+                            
+                            <FlexRow>
+                                <ChromelessButton onClick={() => setCurrentStep(null)}>Cancel</ChromelessButton>
                             </FlexRow>
                         </PaddedContainer>
                     </>
