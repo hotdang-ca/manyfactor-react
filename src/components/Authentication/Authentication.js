@@ -160,6 +160,21 @@ function Authentication() {
         });
     }
 
+    const handleSendAnotherClicked = () => {
+        setIsLoading(true);
+        setLoadingMessage('Setting up another challenge...');
+
+        // TODO: don't rely on state vars
+        ChallengeController.newEmail(email, sub)
+        .then((newEmailChallengeResponse) => {
+            if (newEmailChallengeResponse === 'ok') {
+                setEnrollmentStep(1);
+                setLoadingMessage('');
+                setIsLoading(false);
+            }
+        });
+    }
+
     const handleEmailSignin = (e) => {
         e.preventDefault();
 
@@ -366,6 +381,8 @@ function Authentication() {
                 return (
                     <CenteredContainer>
                         <p>A 6-digit token has been sent to {email}. Check your email, and input the code below.</p>
+                        <p><strong>Note: it may be in your SPAM or Archived Folders</strong>.</p>
+                        <p>If you've checked there, and you still haven't received it, <ChromelessButton onClick={handleSendAnotherClicked}>send another</ChromelessButton>. This will clear the old challenge, and set up a new one.</p>
 
                         <Form onSubmit={validateOtp}>
                             <OTPInput
