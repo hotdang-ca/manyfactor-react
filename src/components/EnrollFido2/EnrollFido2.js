@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ImportantParagraph, LargeButton, PaddedContainer, MainContent } from '../CommonStyles';
-import { ChallengeController, UserController, CredentialsController } from '../../utils/apiProxy';
+import { ChallengeController, UserController, CredentialsController, ChallengeTypes } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
 import { useHistory } from 'react-router-dom';
 import { create, get } from '@github/webauthn-json';
@@ -58,7 +58,7 @@ function EnrollFido2() {
     }, []);
 
     const handleGetStartedClicked = () => {
-        ChallengeController.getFido2Options(user.id).then((result) => {
+        ChallengeController.getFido2Options(user.id, ChallengeTypes.FIDO).then((result) => {
             setCredentialOptions(result);
             setCurrentScreen('askForCredentials');
         });
@@ -72,7 +72,7 @@ function EnrollFido2() {
         setLoadingMessage('Requesting validation protocols...');
         setIsLoading(true);
 
-        ChallengeController.getFido2ChallengeOptions(credential.id).then((credentialChallengeResponse) => {
+        ChallengeController.getFido2ChallengeOptions(credential.id, ChallengeTypes.FIDO).then((credentialChallengeResponse) => {
             get(credentialChallengeResponse).then((result) => {
                 setLoadingMessage('Validating challenge response...');
 

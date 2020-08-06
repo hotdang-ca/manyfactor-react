@@ -191,13 +191,13 @@ export const ChallengeController = {
             });
     },
 
-    getFido2ChallengeOptions: (challengeId) => {
+    getFido2ChallengeOptions: (challengeId, type) => {
         const options = {
             method: 'get',
             headers: getHeaders(),
         };
 
-        return fetch(`/api/challenges/fido2-challenge/${challengeId}`, options)
+        return fetch(`/api/challenges/fido2-challenge/${challengeId}/${type}`, options)
             .then((apiResponse) => apiResponse.json())
             .then((parsedApiResponse) => {
                 return parsedApiResponse;

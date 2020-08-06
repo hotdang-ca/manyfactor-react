@@ -206,7 +206,7 @@ function Authentication() {
             const { preferredLoginMethod } = user;
 
             if (preferredLoginMethod === ChallengeTypes.FIDO) {
-                ChallengeController.getFido2ChallengeOptions(credential.id).then((credentialChallengeResponse) => {
+                ChallengeController.getFido2ChallengeOptions(credential.id, ChallengeTypes.FIDO).then((credentialChallengeResponse) => {
                     setCredentialResponse(credentialChallengeResponse);
                     setLoginMethod(preferredLoginMethod);
                     setDestination('');
