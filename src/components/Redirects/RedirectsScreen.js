@@ -188,7 +188,6 @@ function RedirectsScreen(props) {
             }
             
             return (
-                <>
                 <FlexRow key={redirect.id}>
                     <div style={{ width: '100%'}}>
                         <strong>{sourceJsx}</strong>
@@ -216,17 +215,6 @@ function RedirectsScreen(props) {
                         </FlexRow>
                     </div>
                 </FlexRow>
-                <div>
-                    <p>
-                        Also send a browser notification to this browser
-                    </p>
-                    <LargeButton
-                        onClick={handleBrowserNotificationOptInClicked}
-                    >
-                        Subscribe to Notifications
-                    </LargeButton>
-                </div>
-                </>
             )
         });
 
@@ -240,6 +228,16 @@ function RedirectsScreen(props) {
             >
                 Add {redirects && redirects.length ? 'another' : 'your first' } redirect
             </LargeButton>
+            {/* <div>
+                <p>
+                    Also send a browser notification to this browser
+                </p>
+                <LargeButton
+                    onClick={handleBrowserNotificationOptInClicked}
+                >
+                    Subscribe to Notifications
+                </LargeButton>
+            </div> */}
             </>
         )
     }
