@@ -155,6 +155,15 @@ function RedirectsScreen(props) {
         setCurrentStep('selectDestinationSettings');
     }
 
+    const handleBrowserNotificationOptInClicked = () => {
+        if (window.OneSignal) {
+            window.OneSignal.push(() => {
+                window.OneSignal.provideUserConsent(true);
+                window.OneSignal.setExternalUserId(props.user.id);
+            });
+        }
+    }
+
     const renderRedirectHome = () => {
         const { redirects } = props;
         if (!redirects) {
@@ -179,6 +188,7 @@ function RedirectsScreen(props) {
             }
             
             return (
+                <>
                 <FlexRow key={redirect.id}>
                     <div style={{ width: '100%'}}>
                         <strong>{sourceJsx}</strong>
@@ -206,6 +216,17 @@ function RedirectsScreen(props) {
                         </FlexRow>
                     </div>
                 </FlexRow>
+                <div>
+                    <p>
+                        Also send a browser notification to this browser
+                    </p>
+                    <LargeButton
+                        onClick={handleBrowserNotificationOptInClicked}
+                    >
+                        Subscribe to Notifications
+                    </LargeButton>
+                </div>
+                </>
             )
         });
 
