@@ -244,10 +244,16 @@ function RedirectsScreen(props) {
         }
 
         const redirectsJsx = redirects.map((redirect) => {
-            const sourceJsx = redirect.sourceType === ChallengeTypes.SMS 
-                ? formatSms(redirect.source) 
-                : redirect.source;
-            
+            let sourceJsx;
+
+            if (redirect.sourceType === SourceTypes.SMS) {
+                sourceJsx = formatSms(redirect.source);
+            } else if (redirect.sourceType === SourceTypes.SHARED_SMS) {
+                sourceJsx = <>{formatSms(redirect.source)} ({redirect.sharedSecondarySource})</>
+            } else {
+                sourceJsx = redirect.source;
+            }
+
             let destinationJsx;
             switch (redirect.destinationType) {
                 case ChallengeTypes.SMS:
