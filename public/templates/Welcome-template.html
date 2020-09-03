@@ -1,0 +1,69 @@
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;700&display=swap');
+
+    body {
+        padding: 0 32px;
+    }
+    * {
+    
+        font-family: Quicksand, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+</style>
+<body>
+    <p>Hello, {{ firstName }},</p>
+    <p>James here. I want to welcome you to <strong>Manyfactor.io</strong>.</p> I'm so glad you're here -- we're going to work together to secure your online accounts, and make the Internet just a little more fun, and a LOT more safe.
+    <p>Let's get you set up and ready for a safer Internet. Simply follow these guidelines:</p>
+    
+    <h3>1. Check on Account Security</h3>
+    <p>When you signed up for your account, we sent you a code to your email, asking you to confirm it. This is a <em>basic</em> level of security, ensuring that you are the owner of your email address.</p>
+    <p>This will continue to be your primary way of signing in, <strong>however,</strong>, unless you decide to add an additional <strong>Login Factor</strong>.</p>
+    <p>Different login factors are available, covering most of what you're comfortable with. We support sending out an SMS, or allowing you to use a hardware-based security device.</p>
+    <p>I highly recommend the <a href="https://www.amazon.ca/gp/product/B07T7SPMJB/ref=ppx_yo_dt_b_asin_title_o00_s00?ie=UTF8&psc=1">HyperFIDO Titanium PRO FIDO2 Security Key</a>, the <a href="https://www.amazon.ca/gp/product/B01LZO0WE9/ref=ppx_yo_dt_b_asin_title_o00_s00?ie=UTF8&psc=1">HyperFIDO Mini</a>, or, for cross-platform support, the <a href="https://www.amazon.ca/dp/B07HBD71HL/ref=sspa_dk_detail_1?psc=1&pd_rd_i=B07HBD71HL&pd_rd_w=WnZjF&pf_rd_p=a14ddd24-c45e-4c01-803e-ab6a335c1c48&pd_rd_wg=bO9kJ&pf_rd_r=4M4EQYBT8JNV3FTEP23N&pd_rd_r=08e403dd-3848-4803-a637-05a7541365fb&spLa=ZW5jcnlwdGVkUXVhbGlmaWVyPUEyN0k1WFI2R0NRR1AzJmVuY3J5cHRlZElkPUEwMjE0ODU3MVoyRE9SVkRQWTMySSZlbmNyeXB0ZWRBZElkPUEwNTczNDY3MUE0MDlPU0o5TEhSOSZ3aWRnZXROYW1lPXNwX2RldGFpbCZhY3Rpb249Y2xpY2tSZWRpcmVjdCZkb05vdExvZ0NsaWNrPXRydWU=">Yubico YubiKey 5 NFC</a>. Support for your Android or iPhone finger-print reader is coming very soon -- it's already possible with Android, and the upcoming iOS14 will provide support for TouchID and FaceID on iPhone.</p>
+    <p><strong>The first step</strong>, however, is to at least select SMS as your primary Login Factor. This will allow you to sign in, and a token will be sent to the device in your hands, rather than an email account that could be anywhere (and many-times over, as well). It's also a lot quicker.</p>
+    
+    <h3>2. Adding an Email Redirect</h3>
+    <p>Once you're signed in, the point of using <strong>Manyfactor.io</strong> is to allow you to protect your personal information, by using an email or SMS number we provide you for your accounts, instead of one of your personal accounts.</p>
+    <p>The point of this, is that everyday, there are reports of accounts that are compromised online. Thought to be reliable companies, they become so big that they are targets of aggressive hackers looking for a payday, or glory, but usually both. The ones who suffer here are not just the target of the data breach, but every user who has an account with the target.</p>
+    <p>So, we solve this problem by setting up <strong>Redirects</strong> -- it's like an anonymous email address, but meant for long-term use. That is to say, sign up for your Starbucks account with one of our email addresses -- we don't read, parse, or even store your messages; we just redirect them to where you want them to go.</p>
+    <p>In this way, you will be dealing with Starbucks at an arms-length -- we act as your mediator, and should your Redirect email get compromised, no further attack can occur -- we aren't a true mail server, we just redirect the messages. The end result is, you get your messages, including 2FA and other account alerts, but you haven't exposed your email.</p>
+    
+    <h3>3. Adding an SMS Redirect</h3>
+    <p>For accounts where you cannot change your email, or choose not to, we also have <strong>Redirects</strong> designed for SMS. These SMS redirects work great with one-time passwords, and anything else you may expect to receive over SMS.</p>
+    <p>Some companies base their value upon how many users have provided them with their phone number. That is truly creepy. Additionally, should your phone number become part of a online data breach, that puts your personal information available for others to profit -- eg, being automatically enrolled in SMS-based marketing messages, some of which you cannot stop.</p>
+    <p>Just in the same way you set up an <strong>Email Redirect</strong>, you can set up an SMS Redirect, select a province for your new number, and choose where to redirect it.</p>
+    <p>Then, when an SMS is received, we send it your way.</p>
+    <p><strong>TIP:</strong> our beta users are excited to use this feature for their children, who may not have a cell phone, choose to keep it private, or have SMS turned off. They can still secure their accounts even when SMS is required, and protect their personal phone number.</p>
+    
+    <h3>4. Redirect to Server</h3>
+    <p>The <strong>Redirects</strong> feature is pretty handy, but for some, this still exposes your secrets out in the wild, where others could get to them.</p>
+    <p>That's why we recommend that, once you have a good account security setup, you should not redirect your messages outside of <strong>Manyfactor.io</strong>, but keep them here instead.</p>
+    <p>When those messages come in, they show up in your <strong>2FA Inbox</strong>. You can read the content, and delete it, just like your email.</p>
+    <p>However, unlike your actual email account, there are a few differences:</p>
+    <ul>
+        <li>Messages are never stored anywhere, so the contents cannot be leaked externally.</li>
+        <li>Messages are kept in-memory, so if someone were to breach our website, that content is gone forever.</li>
+        <li>Same goes with if the server requires maintenance, or after a period of time -- the contents of memory will be cleared. This is NOT long-term storage, it's a chance to peek at your priviledged content.</li>
+        <li>If someone carefully planned the heist of the century, gained physical access to our server (quite impossible), and attempted to read its memory... well, the contents in memory are encrypted, so the would-be attacker would have gone through all that trouble for nothing.</li>
+    </ul>
+    <p>So, once you're ready, consider redirecting to the server instead to the outside world, like a personal phone or Email.</p>
+
+    <h3>5. Cloud Authenticator (Coming Soon)</h3>
+    <p>Once ready for launch, our <strong>Manyfactor.io Cloud Authenticator</strong> will provide you with an alternative to Google Authenticator, Microsoft Authenticator, or others.</p>
+    <p>The reason you'll want to use our Authenticator, is that we can protect access to the contents based on your other Login factors, such as region of the world, time of day, and other great things we're cooking up.</p>
+    <p>We'll also keep your Authenticator seed stored securely, and will be only used for generating a single Authentiator instance. Your other devices will only subscribe to your Authenticator, and never need a copy of your secrets to operate.</p>
+
+    <h3>6. Set up Mobile Device (Coming Soon)</h3>
+    <p>Once it's ready, the <strong>Manyfactor.io App</strong> will not only give you access to your Redirect setup and your 2FA Inbox, but will also become an all-in-one tool, providing an additional security factor for your account.</p>
+    <p>Additionally, it will give you access to your Cloud Authenticator.</p>
+
+    <h3>7. Enhanced SMS 2FA (Coming Soon)</h3>
+    <p>Some 2FA messages come in via an SMS shortcode, which requires access to the Mobile Network that access code has been approved for. We are slowly building infrastructure to require this, and will require a premium subscription to the app.</p>
+
+    <h3> -- </h3>
+    <p>These are all the things that you, as an new individual user of <strong>Manyfactor.io</strong>, can look forward to during your time here.</p>
+    <p>I sincerely hope that the service will provide a benefit to you. Feel free to reach out anytime with questions. I'll be adding a feedback form to the website shortly.</p>
+    <p>Thanks!</p>
+    <p><strong>James Perih<br/>Manyfactor.io</strong></p>
+</body>
