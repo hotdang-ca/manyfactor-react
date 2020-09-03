@@ -607,10 +607,10 @@ function RedirectsScreen(props) {
 
                             <div>
                                 <p>The point of selecting a provider is to simplify the wizard -- some providers only send 2FA over Email, or may have some options for which we can recommend options for.</p>
-                                <p>Additionally, some providers send a 2FA only via an SMS Shortcode (Eg, Twitter, for instance), and some send using a VoIP 10 digit code (Eg, DigitalOcean). We can receive VoIP codes for free; but to receive a short code, we will have to provision a real cellular number, which will incur a charge.</p>
+                                <p>Additionally, some providers send a 2FA only via an SMS Shortcode (Eg, Twitter, for instance), and some send using a VoIP 10 digit code (Eg, DigitalOcean). We can receive VoIP codes for free (create a custom redirect); but to receive a short code, we will have to provision a real cellular number, which will incur a charge.</p>
                             </div>
                         </BoxContainer>
-                        
+                        <strong>or...</strong>
                         <BoxContainer>
                             <h3>Add a custom redirect</h3>
                             <FlexRow>
