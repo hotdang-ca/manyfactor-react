@@ -330,7 +330,7 @@ export const AuthController = {
             .then((apiResponse) => apiResponse.json())
             .then((parsedApiResponse) => {                
                 const { credential } = parsedApiResponse;
-                if (!credential) {
+                if (!credential || !credential.user || !credential.user.id) {
                     // didnt work
                     throw new Error('No such user.');
                 }
