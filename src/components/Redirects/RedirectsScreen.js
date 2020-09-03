@@ -24,7 +24,7 @@ const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
 
 function RedirectsScreen(props) {
-    const { message, currentScreen, credential, providers } = props;
+    const { message, currentScreen, credential, providers, redirects } = props;
 
     const [ currentStep, setCurrentStep ] = useState();
     const [ source, setSource ] = useState(null);
@@ -43,8 +43,26 @@ function RedirectsScreen(props) {
     const history = useHistory();
 
     const handleProviderChanged = (e) => {
-        const selectedProvider = providers.find((p) => p.id === e.target.value);
-        setSelectedProvider(selectedProvider);
+        if (!e || !e.target || !e.target.value) {
+            return;
+        }
+        
+        setErrorMessage(null);
+        const chosenProvider = providers.find((p) => p.id === e.target.value);
+
+        if (!chosenProvider) {
+            return;
+        }
+
+        // do we already have a redirect for this?
+        const existingProvider = redirects.find((r) => r.sharedSecondarySource === chosenProvider.phoneNumbers);
+        if (existingProvider) {
+            setSelectedProvider(null);
+            setErrorMessage(`You already have a redirect for ${chosenProvider.description}`);
+            return;
+        }
+
+        setSelectedProvider(chosenProvider);
     }
 
     const handleSelectRedirectTypesClicked = () => {
