@@ -3,7 +3,7 @@ import randomWords from 'random-words';
 import { useHistory, Link } from 'react-router-dom';
 
 import { nameForCurrentScreen, formatSms, cleanNumber } from '../../utils/stringHelpers';
-import { RedirectsController, ChallengeTypes, NumbersController } from '../../utils/apiProxy';
+import { RedirectsController, ChallengeTypes, NumbersController, ProvidersController, SourceTypes } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
 
 import {
@@ -24,7 +24,7 @@ const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
 
 function RedirectsScreen(props) {
-    const { message, currentScreen, credential } = props;
+    const { message, currentScreen, credential, providers, redirects } = props;
 
     const [ currentStep, setCurrentStep ] = useState();
     const [ source, setSource ] = useState(null);
@@ -38,11 +38,54 @@ function RedirectsScreen(props) {
     const [ errorMessage, setErrorMessage ] = useState(null);
     const [ isFindingNumber, setIsFindingNumber ] = useState(false);
     const [ foundNumber, setFoundNumber ] = useState(null);
-    
+    const [ selectedProvider, setSelectedProvider ] = useState(null);
+
     const history = useHistory();
+
+    const handleProviderChanged = (e) => {
+        if (!e || !e.target || !e.target.value) {
+            return;
+        }
+        
+        setErrorMessage(null);
+        const chosenProvider = providers.find((p) => p.id === e.target.value);
+
+        if (!chosenProvider) {
+            return;
+        }
+
+        // do we already have a redirect for this?
+        const existingProvider = redirects.find((r) => r.sharedSecondarySource === chosenProvider.phoneNumbers);
+        if (existingProvider) {
+            setSelectedProvider(null);
+            setErrorMessage(`You already have a redirect for ${chosenProvider.description}`);
+            return;
+        }
+
+        setSelectedProvider(chosenProvider);
+    }
 
     const handleSelectRedirectTypesClicked = () => {
         setCurrentStep('selectSourceSettings');
+    }
+
+    const handleDestinationSelected = () => {
+        setCurrentStep('selectDestinationSettings');
+    }
+
+    const handleSelectedProviderChosen = () => {
+        setIsFindingNumber(true);
+        setCurrentStep('selectSharedNumber');
+        setFee(5);
+
+        ProvidersController.getNumberForProvider(selectedProvider.phoneNumbers).then((result) => {
+
+            const isExistingNumber = Boolean(result.phoneNumber);
+            setSourceType(SourceTypes.SHARED_SMS);
+            setFoundNumber(isExistingNumber ? result.phoneNumber : '0000000000');
+            
+            setIsFindingNumber(false);
+        });
     }
 
     const handleSelectSourceSMSClicked = () => {
@@ -51,7 +94,7 @@ function RedirectsScreen(props) {
 
         NumbersController.searchNumber(sourceRegion).then((result) => {
             setIsFindingNumber(false);
-            setSourceType(ChallengeTypes.SMS);
+            setSourceType(SourceTypes.SMS);
             setFoundNumber(result.phoneNumber);
             setCurrentStep('numberRequested');
 
@@ -76,25 +119,50 @@ function RedirectsScreen(props) {
         setIsSaving(true);
         setErrorMessage(null);
 
-        NumbersController.purchaseNumber(TokenController.fetchToken(), foundNumber).then((purchaseResult) => {            
-            if (purchaseResult) {
-                RedirectsController.add({
-                    source,
-                    destination,
-                    destinationType,
-                    sourceType,
-                }, props.user.id).then((_) => {
-                    setIsSaving(false);
-                    setCurrentStep('done');
-                });
-            } else {
+        if (selectedProvider) {
+            // we are using an existing number
+            RedirectsController.add({
+                source,
+                destination,
+                sourceType,
+                destinationType,
+                sharedSecondarySource: selectedProvider.phoneNumbers,
+            }, props.user.id).then((_) => {
                 setIsSaving(false);
-                setErrorMessage('Touble purchasing number.');
-            }
-        }).catch((err) => {
-            setErrorMessage('Trouble Purchasing number: ', err.message);
-            setIsSaving(false);
-        });
+                setCurrentStep('done');
+            });
+        } else if (foundNumber) {
+            // we are purchasing a number
+            NumbersController.purchaseNumber(TokenController.fetchToken(), foundNumber)
+                .then((purchaseResult) => {
+                    if (purchaseResult) {
+                        RedirectsController.add({
+                            source,
+                            destination,
+                            destinationType,
+                            sourceType,
+                        }, props.user.id)
+                            .then((_) => {
+                               setIsSaving(false);
+                                setCurrentStep('done');
+                        });
+                } else {
+                    setIsSaving(false);
+                    setErrorMessage('Touble purchasing number.');
+                }
+            })
+        } else {
+            // we are forwarding an email
+            RedirectsController.add({
+                source,
+                destination,
+                sourceType,
+                destinationType,
+            }, props.user.id).then((_) => {
+                setIsSaving(false);
+                setCurrentStep('done');
+            });
+        }
     }
 
     const handleDestinationChanged = (e) => {
@@ -155,6 +223,11 @@ function RedirectsScreen(props) {
         setCurrentStep('selectDestinationSettings');
     }
 
+    const handleSharedProviderConfirmed = () => {
+        setSource(cleanNumber(foundNumber));
+        setCurrentStep('selectDestination');
+    }
+
     const handleBrowserNotificationOptInClicked = () => {
         if (window.OneSignal) {
             window.OneSignal.push(() => {
@@ -171,10 +244,16 @@ function RedirectsScreen(props) {
         }
 
         const redirectsJsx = redirects.map((redirect) => {
-            const sourceJsx = redirect.sourceType === ChallengeTypes.SMS 
-                ? formatSms(redirect.source) 
-                : redirect.source;
-            
+            let sourceJsx;
+
+            if (redirect.sourceType === SourceTypes.SMS) {
+                sourceJsx = formatSms(redirect.source);
+            } else if (redirect.sourceType === SourceTypes.SHARED_SMS) {
+                sourceJsx = <>{formatSms(redirect.source)} ({redirect.sharedSecondarySource})</>
+            } else {
+                sourceJsx = redirect.source;
+            }
+
             let destinationJsx;
             switch (redirect.destinationType) {
                 case ChallengeTypes.SMS:
@@ -258,6 +337,29 @@ function RedirectsScreen(props) {
                         </PaddedContainer>
                     </>
                 )
+            case 'selectSharedNumber':
+                return isFindingNumber ? (
+                    <>
+                        Finding a free number for {selectedProvider.name}...
+                    </>
+                ) : (
+                    <>
+                        We have reserved a number for you to use.&nbsp;    
+                        { foundNumber === '0000000000' ? <span>It will be available in 24-48 hours.</span> : <span>You can use it right away.</span> }
+
+                        <PaddedContainer>
+                            <LargeButton onClick={handleSharedProviderConfirmed}>
+                                Next
+                            </LargeButton>
+                        </PaddedContainer>
+
+                        <PaddedContainer>
+                            <ChromelessButton onClick={() => setCurrentStep('selectProvider')}>
+                                Back
+                            </ChromelessButton>
+                        </PaddedContainer>
+                    </>
+                )
             case 'numberRequested':
                 return (
                     <>
@@ -295,7 +397,10 @@ function RedirectsScreen(props) {
                             Review your Redirect
                         </h3>
                         <PaddedContainer>
-                            <p>You have chosen an incoming {sourceType} 2FA request that will be delivered to <strong>{(sourceType === ChallengeTypes.EMAIL ? source : formatSms(source)) }</strong>.</p>
+                            <p>You have chosen an incoming { sourceType === SourceTypes.SHARED_SMS ? selectedProvider.description : sourceType } 2FA request that will be delivered to <strong>{(sourceType === ChallengeTypes.EMAIL ? source : formatSms(source)) }</strong>.</p>
+                            {
+                                sourceType === SourceTypes.SHARED_SMS && <p>Only you will receive messages from <strong>{ selectedProvider.name }</strong> (via <strong>{ selectedProvider.phoneNumbers}</strong>) sent to this number.</p>
+                            }
 
                             { 
                                 destinationType === ChallengeTypes.KEEP && <p>We will keep those messages on the server. Login again to view them.</p>
@@ -309,7 +414,7 @@ function RedirectsScreen(props) {
                                 destinationType === ChallengeTypes.EMAIL && <p>We will redirect that message to your {destinationType} at <strong>{ChallengeTypes.EMAIL}</strong>.</p>
                             }                            
 
-                            <p>There will be a fee of <strong>${fee || '0.00'}</strong></p>
+                            <p>There will be a fee of <strong>{fee ? fee.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '0.00'}</strong></p>
                         </PaddedContainer>
                         <PaddedContainer>
                             <FlexRow>
@@ -327,6 +432,40 @@ function RedirectsScreen(props) {
                         </PaddedContainer>
                     </>
                 );
+            case 'selectDestination': 
+                return (
+                    <>
+                        <FullWidthDiv>
+                            <p>Select a destination:</p>
+                                <StyledSelect
+                                    value={valueForDestination() || undefined}
+                                    onChange={handleDestinationChanged}
+                                >
+                                    <option value="">-- select --</option>
+                                    <option value={ChallengeTypes.KEEP}>Keep the message here</option>
+                                    { credential?.email && <option value={credential.email}>Your Email Address ({credential.email})</option> }
+                                    <option value={ChallengeTypes.EMAIL}>A custom Email Address</option>
+                                    { credential?.sms && <option value={credential.sms}>Your SMS ({formatSms(credential.sms)})</option> }
+                                    <option value={ChallengeTypes.SMS}>A custom SMS</option>
+                                </StyledSelect>
+                        </FullWidthDiv>
+
+                        <PaddedContainer>
+                            <FlexRow>
+                                <LargeButton
+                                    disabled={!sourceType || !destinationType}
+                                    onClick={handleDestinationSelected}
+                                >
+                                    Next
+                                </LargeButton>
+                            </FlexRow>
+                            
+                            <FlexRow>
+                                <ChromelessButton onClick={() => setCurrentStep(null)}>Cancel</ChromelessButton>
+                            </FlexRow>
+                        </PaddedContainer>
+                    </>
+                )
             case 'selectDestinationSettings':
                 return (
                     <>    
@@ -383,7 +522,7 @@ function RedirectsScreen(props) {
                             <>
                                 {
                                     isFindingNumber 
-                                    ? <>Finding a number in { sourceRegion.toUpperCase() }...</>
+                                    ? <>Finding an available number in { sourceRegion.toUpperCase() }...</>
                                     : 
                                         <PaddedContainer>
                                             <p>Select a region:</p>
@@ -434,30 +573,51 @@ function RedirectsScreen(props) {
                         <BoxContainer>
                             <div>
                                 <h3>Select a provider</h3>
-                                <select disabled={true}>
+                                <StyledSelect value={selectedProvider?.id || undefined} onChange={handleProviderChanged}>
                                     <option>-- select a provider --</option>
-                                    <option>Twilio</option>
-                                    <option>Twitter</option>
-                                    <option>Facebook</option>
-                                    <option>Github</option>
-                                    <option>Nintendo</option>
-                                    <option>Steam</option>
-                                </select>
+                                    {
+                                        props.providers.map((provider) => {
+                                            return (
+                                                <option key={provider.id} value={provider.id}>{provider.name}</option>
+                                            )
+                                        })
+                                    }
+                                </StyledSelect>
                             </div>
+                            
+                            {
+                                selectedProvider ? (
+                                    <div>
+                                        <p><strong>{selectedProvider.description}</strong><br/>
+                                        SMS from <strong>{selectedProvider.phoneNumbers}</strong></p>
+
+                                        <PaddedContainer>
+                                            <FlexRow>
+                                                <LargeButton
+                                                    disabled={!selectedProvider}
+                                                    onClick={handleSelectedProviderChosen}
+                                                >
+                                                    Next
+                                                </LargeButton>
+                                            </FlexRow>
+                                        </PaddedContainer>
+                                    </div>
+                                ) : null
+                            }
+
                             <div>
-                                <em><strong>Provider options coming soon!</strong></em>
                                 <p>The point of selecting a provider is to simplify the wizard -- some providers only send 2FA over Email, or may have some options for which we can recommend options for.</p>
-                                <p>Additionally, some providers send a 2FA only via an SMS Shortcode (Eg, Twitter, for instance), and some send using a VoIP 10 digit code (Eg, DigitalOcean). We can receive VoIP codes for free; but to receive a short code, we will have to provision a real cellular number, which will incur a charge.</p>
+                                <p>Additionally, some providers send a 2FA only via an SMS Shortcode (Eg, Twitter, for instance), and some send using a VoIP 10 digit code (Eg, DigitalOcean). We can receive VoIP codes for free (create a custom redirect); but to receive a short code, we will have to provision a real cellular number, which will incur a charge.</p>
                             </div>
                         </BoxContainer>
-                        
+                        <strong>or...</strong>
                         <BoxContainer>
                             <h3>Add a custom redirect</h3>
                             <FlexRow>
                                 <FullWidthDiv>
                                     <StyledSelect
                                         onChange={handleSourceChanged}
-                                        value={sourceType}
+                                        value={sourceType || undefined}
                                     >
                                         <option value="">-- select --</option>
                                         <option value={ChallengeTypes.EMAIL}>An incoming Email 2FA Challenge</option>
@@ -471,7 +631,7 @@ function RedirectsScreen(props) {
 
                                 <FullWidthDiv>
                                     <StyledSelect
-                                        value={valueForDestination()}
+                                        value={valueForDestination() || undefined}
                                         onChange={handleDestinationChanged}
                                     >
                                         <option value="">-- select --</option>

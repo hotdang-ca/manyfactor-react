@@ -9,6 +9,12 @@ export const ChallengeTypes = {
     KEEP: 'keep',
 };
 
+export const SourceTypes = {
+    SMS: 'sms',
+    SHARED_SMS: 'shared-sms',
+    EMAIL: 'email',
+}
+
 const getHeaders = (token) => {
     const headers = {
         'Content-Type': 'application/json',
@@ -330,7 +336,7 @@ export const AuthController = {
             .then((apiResponse) => apiResponse.json())
             .then((parsedApiResponse) => {                
                 const { credential } = parsedApiResponse;
-                if (!credential) {
+                if (!credential || !credential.user || !credential.user.id) {
                     // didnt work
                     throw new Error('No such user.');
                 }
@@ -532,6 +538,38 @@ export const NumbersController = {
             .then((parsedApiResponse) => {
                 console.log('react got a response', parsedApiResponse);
                 return parsedApiResponse;
+            }).catch((err) => {
+                throw new Error(err.message);
+            });
+    }
+}
+
+export const ProvidersController = {
+    fetchAllProviders: () => {
+        const options = {
+            method: 'get',
+            headers: getHeaders(),
+        };
+
+        return fetch(`/api/providers`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse?.providers;
+            }).catch((err) => {
+                throw new Error(err.message);
+            });
+    },
+
+    getNumberForProvider: (providerNumber) => {
+        const options = {
+            method: 'get',
+            headers: getHeaders(),
+        }
+
+        return fetch(`/api/numbers/shortcode/${providerNumber}`, options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse.availableNumber || {};
             }).catch((err) => {
                 throw new Error(err.message);
             });

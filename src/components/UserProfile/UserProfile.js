@@ -9,7 +9,7 @@ import SignoutScreen from './SignoutScreen';
 import RedirectsScreen from '../Redirects/RedirectsScreen';
 
 import { TokenController } from '../../utils/cachedAssets';
-import { UserController } from '../../utils/apiProxy';
+import { UserController, ProvidersController } from '../../utils/apiProxy';
 import UserProfileScreen from './UserProfileScreen';
 import TwoFactorRequestsScreen from './TwoFactorRequestsScreen';
 import { ScreenContainer, MainContent } from '../CommonStyles';
@@ -29,6 +29,7 @@ function UserProfile() {
     const [ isLoading, setIsLoading ] = useState(false);
     const [ credential, setCredential ] = useState(null);
     const [ redirects, setRedirects ] = useState(null);
+    const [ providers, setProviders ] = useState(null);
 
     const history = useHistory();
 
@@ -38,11 +39,17 @@ function UserProfile() {
         if (token) {
             setIsLoading(true);
             UserController.fetchUserDetails(token).then((result) => {
-                setUser(result.user);
-                setCredential(result.user.credential);
-                setRedirects(result.user.redirects);
-                setToken(token);
-                setIsLoading(false);
+                ProvidersController.fetchAllProviders().then((providers) => {
+                    console.log('providers', providers);
+
+                    setProviders(providers);
+
+                    setUser(result.user);
+                    setCredential(result.user.credential);
+                    setRedirects(result.user.redirects);
+                    setToken(token);
+                    setIsLoading(false);
+                });
             }).catch((error) => {
                 setIsLoading(false);
                 const errorJsx = 
@@ -181,6 +188,7 @@ function UserProfile() {
                             credential={credential}
                             user={user}
                             redirects={redirects}
+                            providers={providers}
                             onDoneClicked={handleRedirectAdded}
                             onUserUpdated={handleUserUpdated}
                         />

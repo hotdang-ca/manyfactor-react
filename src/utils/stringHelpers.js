@@ -1,6 +1,10 @@
 import { REDIRECTS_MENU, DETAILS_MENU, FACTORS_MENU, LOGOUT_MENU, REQUESTS_MENU } from "../components/UserProfile/ProfileSideBar";
 
 export const formatSms = (sms) => {
+    if (sms === '0000000000') {
+        return ' a number available in 24-48 hours.';
+    }
+    
     if (!sms || !sms.length === 10) {
         return sms;
     }

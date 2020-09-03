@@ -193,18 +193,21 @@ function Authentication() {
             // TODO: determine preferred factor. For now, we will use email
             const { email, sms, user } = credential;
 
-            setEmail(email);
-            setSms(sms);
-            setSub(user.id);
-
             if (!email || !user) {
                 setIsLoading(false);
                 setErrorMessage('No email to be able to challenge against.');
             }
 
+            setEmail(email);
+            setSms(sms);
+            setSub(user.id);
+
+           
+
             // preference? sms | email | yubikey | fido
             const { preferredLoginMethod } = user;
 
+            setLoadingMessage('Setting up challenge...');
             if (preferredLoginMethod === ChallengeTypes.FIDO) {
                 ChallengeController.getFido2ChallengeOptions(credential.id).then((credentialChallengeResponse) => {
                     setCredentialResponse(credentialChallengeResponse);
