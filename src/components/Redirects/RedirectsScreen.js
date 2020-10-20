@@ -3,7 +3,7 @@ import randomWords from 'random-words';
 import { useHistory, Link } from 'react-router-dom';
 
 import { nameForCurrentScreen, formatSms, cleanNumber } from '../../utils/stringHelpers';
-import { RedirectsController, ChallengeTypes, NumbersController, ProvidersController, SourceTypes } from '../../utils/apiProxy';
+import { RedirectsController, ChallengeTypes, NumbersController, ProvidersController, SourceTypes, DevicesController } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
 
 import {
@@ -24,7 +24,7 @@ const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
 
 function RedirectsScreen(props) {
-    const { message, currentScreen, credential, providers, redirects } = props;
+    const { message, currentScreen, credential, providers, redirects, devices } = props;
 
     const [ currentStep, setCurrentStep ] = useState();
     const [ source, setSource ] = useState(null);
@@ -255,12 +255,17 @@ function RedirectsScreen(props) {
             }
 
             let destinationJsx;
+
             switch (redirect.destinationType) {
                 case ChallengeTypes.SMS:
                     destinationJsx = formatSms(redirect.destination);
                     break;
                 case ChallengeTypes.KEEP:
                     destinationJsx = <>Kept on the server</>;
+                    break;
+                case ChallengeTypes.DEVICE:
+                    const device = props.devices.find((d) => d.id === redirect.destination);
+                    destinationJsx = <>To &quot;<b>{device.name}</b>&quot;</>;
                     break;
                 default:
                     destinationJsx = redirect.destination   
