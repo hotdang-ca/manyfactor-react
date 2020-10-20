@@ -577,6 +577,22 @@ export const ProvidersController = {
 }
 
 export const DevicesController = {
+    createNewDevice() {
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+        };
+
+        return fetch('/api/devices', options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse.device;
+            })
+            .catch((err) => {
+                throw new Error(err.message);
+            });
+    },
+
     getDeviceById(deviceId) {
         const options = {
             method: 'get',

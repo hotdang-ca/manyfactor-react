@@ -22,6 +22,7 @@ import {
 
 const SOURCE_EMAIL = 'email-challenge';
 const SOURCE_SMS = 'sms-challenge';
+const SOURCE_DEVICE = 'device-challenge';
 
 function RedirectsScreen(props) {
     const { message, currentScreen, credential, providers, redirects, devices } = props;
@@ -66,11 +67,31 @@ function RedirectsScreen(props) {
     }
 
     const handleSelectRedirectTypesClicked = () => {
-        setCurrentStep('selectSourceSettings');
+        if (destinationType !== ChallengeTypes.DEVICE) {
+            setCurrentStep('selectSourceSettings');
+            return;
+        }
+
+        setIsLoading(true);
+        DevicesController.createNewDevice().then((newDevice) => {
+            setIsLoading(false);
+            setDestination(newDevice.id);
+            setCurrentStep('selectSourceSettings');
+        });
     }
 
-    const handleDestinationSelected = () => {
-        setCurrentStep('selectDestinationSettings');
+    const handleDestinationSelected = () => {  
+        if (destinationType !== ChallengeTypes.DEVICE) {
+            setCurrentStep('selectDestinationSettings');
+            return;
+        }
+
+        setIsLoading(true);
+        DevicesController.createNewDevice().then((newDevice) => {
+            setIsLoading(false);
+            setDestination(newDevice.id);
+            setCurrentStep('selectDestinationSettings');
+        });
     }
 
     const handleSelectedProviderChosen = () => {
@@ -183,6 +204,9 @@ function RedirectsScreen(props) {
         } else if (value === ChallengeTypes.KEEP) {
             setDestinationType(ChallengeTypes.KEEP);
             setDestination('Kept on the Server');
+        } else if (value === ChallengeTypes.DEVICE) {
+            setDestinationType(ChallengeTypes.DEVICE);
+            setDestination(SOURCE_DEVICE)
         }
     }
 
@@ -265,7 +289,7 @@ function RedirectsScreen(props) {
                     break;
                 case ChallengeTypes.DEVICE:
                     const device = props.devices.find((d) => d.id === redirect.destination);
-                    destinationJsx = <>To &quot;<b>{device.name}</b>&quot;</>;
+                    destinationJsx = <>To <b>{ device.name ? <>&quot;{device.name}&quot;</> : 'your mobile device'}</b></>;
                     break;
                 default:
                     destinationJsx = redirect.destination   
@@ -417,7 +441,10 @@ function RedirectsScreen(props) {
 
                             {
                                 destinationType === ChallengeTypes.EMAIL && <p>We will redirect that message to your {destinationType} at <strong>{ChallengeTypes.EMAIL}</strong>.</p>
-                            }                            
+                            }            
+                            {
+                                destinationType === ChallengeTypes.DEVICE && <p>We will redirect that message to your Mobile device (name of device coming soon :)</p>
+                            }                
 
                             <p>There will be a fee of <strong>{fee ? fee.toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '0.00'}</strong></p>
                         </PaddedContainer>
@@ -452,6 +479,7 @@ function RedirectsScreen(props) {
                                     <option value={ChallengeTypes.EMAIL}>A custom Email Address</option>
                                     { credential?.sms && <option value={credential.sms}>Your SMS ({formatSms(credential.sms)})</option> }
                                     <option value={ChallengeTypes.SMS}>A custom SMS</option>
+                                    <option value={ChallengeTypes.DEVICE}>A mobile device</option>
                                 </StyledSelect>
                         </FullWidthDiv>
 
@@ -472,19 +500,32 @@ function RedirectsScreen(props) {
                     </>
                 )
             case 'selectDestinationSettings':
+                const QRCode = require('qrcode.react');
+
                 return (
                     <>    
                         <h3>Configure the destination</h3>
+                        {
+                            destinationType === ChallengeTypes.DEVICE &&
+                            <>
+                                <p>Use the <strong>Manyfactor.io Companion</strong> app to scan this QR Code. You will be provided further instructions.</p>
+                                <p>When finished, click on &quot;Next&quot;</p>
+                                <p><QRCode value={destination} renderAs="svg" /></p>
+                            </>
+                        }
 
                         {
-                            destinationType === ChallengeTypes.KEEP
-                            ? 
+                            destinationType === ChallengeTypes.KEEP && 
                                 <>
                                     <p>We will keep these messages on the server. You will need to login every time you want to view them.</p>
                                     <p>This keeps those types of messages safely guarded, provided your account has a sufficient level of security.</p>
                                     <p>In the future, this option will also allow you to view your 2FA requests from your mobile device using an App.</p>
                                 </>
-                            :
+                        }
+
+                        {
+                            destinationType === ChallengeTypes.EMAIL || destinationType === ChallengeTypes.SMS
+                            &&
                             <>
                                 <p>We will send incoming messages to <strong>{ (destinationType === ChallengeTypes.SMS ? formatSms(destination) : destination ) || <>the value below</>}</strong></p>
 
@@ -645,6 +686,7 @@ function RedirectsScreen(props) {
                                         <option value={ChallengeTypes.EMAIL}>A custom Email Address</option>
                                         { credential?.sms && <option value={credential.sms}>Your SMS ({formatSms(credential.sms)})</option> }
                                         <option value={ChallengeTypes.SMS}>A custom SMS</option>
+                                        <option value={ChallengeTypes.DEVICE}>A Mobile Device</option>
                                     </StyledSelect>
                                 </FullWidthDiv>
                             </FlexRow>
@@ -653,10 +695,10 @@ function RedirectsScreen(props) {
                         <PaddedContainer>
                             <FlexRow>
                                 <LargeButton
-                                    disabled={!sourceType || !destinationType}
+                                    disabled={!sourceType || !destinationType || isLoading}
                                     onClick={handleSelectRedirectTypesClicked}
                                 >
-                                    Next
+                                    {isLoading ? 'Loading...' : 'Next' }
                                 </LargeButton>
                             </FlexRow>
                             
