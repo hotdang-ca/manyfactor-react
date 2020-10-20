@@ -575,3 +575,38 @@ export const ProvidersController = {
             });
     }
 }
+
+export const DevicesController = {
+    createNewDevice() {
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+        };
+
+        return fetch('/api/devices', options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                return parsedApiResponse.device;
+            })
+            .catch((err) => {
+                throw new Error(err.message);
+            });
+    },
+
+    getDeviceById(deviceId) {
+        const options = {
+            method: 'get',
+            headers: getHeaders(), // TODO: needs jwt, and userId assoication
+        }
+
+        return fetch(`/api/devices/${deviceId}`, options)
+            .then((apiResponse) => {
+                return apiResponse.json();
+            })
+            .then((parsedApiResponse) => {
+                return parsedApiResponse.device || {};
+            }).catch((err) => {
+                throw new Error(err.message);
+            });
+    }
+}

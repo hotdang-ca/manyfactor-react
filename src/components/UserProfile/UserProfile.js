@@ -191,6 +191,7 @@ function UserProfile() {
                             providers={providers}
                             onDoneClicked={handleRedirectAdded}
                             onUserUpdated={handleUserUpdated}
+                            devices={user.devices}
                         />
                     </>
                 );
