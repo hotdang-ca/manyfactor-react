@@ -1,4 +1,4 @@
-var jwtDecode = require('jwt-decode');
+import jwt_decode from 'jwt-decode';
 
 export const ChallengeTypes = {
     SMS: 'sms',
@@ -28,7 +28,7 @@ const getHeaders = (token) => {
 }
 
 const decodeJwt = (jwt) => {
-    var decodeJwt = jwtDecode(jwt);
+    var decodeJwt = jwt_decode(jwt);
     return decodeJwt;
 }
 
