@@ -165,13 +165,14 @@ function FactorsScreen(props) {
                             <CredentialLabel>Mobile Device:</CredentialLabel> 
                             <CredentialValue>
                                 { 
-                                    props.credential?.device 
-                                    || 
+                                    props.user?.devices?.length > 0 
+                                    ? props.user.devices[0].name
+                                    :
                                     <>
                                         not set 
                                     </>
                                 }
-                                &nbsp;<SmallButton onClick={props.onAddDeviceClicked}>{props.credential?.device ? 'Change' : 'Add' }</SmallButton>
+                                &nbsp;<SmallButton onClick={props.onAddDeviceClicked}>{props.credential?.deviceId ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
                     

@@ -222,6 +222,7 @@ function UserProfile() {
                         onUserUpdated={handleUserUpdated}
                         onFido2Clicked={handleFido2Clicked}
                         onAddDeviceClicked={handleAddDeviceClicked}
+                        user={user}
                     />
                 )
             case LOGOUT_MENU:
