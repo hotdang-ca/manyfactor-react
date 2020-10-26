@@ -81,6 +81,30 @@ export const ChallengeController = {
             });
     },
 
+    newMobileChallenge: (deviceId, sub) => {
+        const options = {
+            method: 'post',
+            headers: getHeaders(),
+            body: JSON.stringify({
+                type: ChallengeTypes.DEVICE,
+                destination: deviceId,
+                sub,
+            }),
+        };
+
+        return fetch('/api/challenges/new', options)
+            .then((apiResponse) => apiResponse.json())
+            .then((parsedApiResponse) => {
+                const { status } = parsedApiResponse;
+                if (status === 'ok') {
+                    return status;
+                }
+            }).catch((error) => {
+                // not sure what error looks like yet
+                throw new Error(error);
+            });
+    },
+
     newYubikeyOtp: (email, sub) => {
         const options = {
             method: 'post',

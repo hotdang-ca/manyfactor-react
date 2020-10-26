@@ -1,6 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Switch, Link, Route } from 'react-router-dom';
-import styled from 'styled-components';
+import { BrowserRouter, Switch, Route } from 'react-router-dom';
 
 import Authentication from '../Authentication/Authentication';
 import UserProfile from '../UserProfile/UserProfile';
@@ -9,6 +8,7 @@ import FrontEnd from '../FrontEnd/FrontEnd';
 import EnrollYubikeyOtp from '../EnrollYubikeyOtp/EnrollYubikeyOtp';
 import EnrollFido2 from '../EnrollFido2/EnrollFido2';
 import SignedOut from '../Authentication/SignedOut';
+import EnrollDevice from '../EnrollDevice/EnrollDevice';
 
 function MainRouter() {
     const color = localStorage.getItem('io.manyfactor.THEME') || 'black';
@@ -27,6 +27,10 @@ function MainRouter() {
 
                     <Route path="/me/enroll-fido2" exact={true}>
                         <EnrollFido2 />
+                    </Route>
+
+                    <Route path="/me/enroll-device" exact={true}>
+                        <EnrollDevice />
                     </Route>
 
                     <Route path="/me" exact={true}>

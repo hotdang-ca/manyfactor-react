@@ -19,7 +19,7 @@ export const formatSms = (sms) => {
 }
 
 export const cleanNumber = (incomingSms) => {
-    const numberWithoutDashes = incomingSms.replace(/\-/g, '');
+    const numberWithoutDashes = incomingSms.replace(/-/g, '');
     const last10Digits = numberWithoutDashes.replace(/.*(?=[0-9]{10})/, '');
     return last10Digits;
 }

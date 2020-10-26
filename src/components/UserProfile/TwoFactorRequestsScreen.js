@@ -3,7 +3,7 @@ import { nameForCurrentScreen } from '../../utils/stringHelpers';
 import TwoFactorRequests from '../TwoFactorRequests/TwoFactorRequests';
 import { RedirectsController } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
-import { MainContent, ScreenContainer } from '../CommonStyles';
+import { ScreenContainer } from '../CommonStyles';
 
 function TwoFactorRequestsScreen(props) {
 

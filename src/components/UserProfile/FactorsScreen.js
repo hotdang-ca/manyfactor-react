@@ -1,7 +1,7 @@
 import React from 'react';
 import { nameForCurrentScreen, formatSms } from '../../utils/stringHelpers';
 import styled from 'styled-components';
-import { SmallButton, PaddedContainer, ScreenContainer, FactorSelectionType } from '../CommonStyles';
+import { SmallButton, ScreenContainer, FactorSelectionType } from '../CommonStyles';
 import { ChallengeTypes, UserController } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
 
@@ -112,11 +112,9 @@ function FactorsScreen(props) {
                             <CredentialLabel>SMS:</CredentialLabel>
                             <CredentialValue>
                                 { 
-                                    props.credential?.sms && <><strong>+1 </strong>{ formatSms(props.credential.sms) }</>
-                                    || 
-                                    <>
-                                        not set
-                                    </>
+                                    props.credential?.sms
+                                    ? <><strong>+1 </strong>{ formatSms(props.credential.sms) }</>
+                                    : <> not set </>
                                 }
                                 &nbsp;<SmallButton onClick={props.onAddSmsClicked}>{props.credential?.sms ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
@@ -173,7 +171,7 @@ function FactorsScreen(props) {
                                         not set 
                                     </>
                                 }
-                                &nbsp;<SmallButton disabled={true} onClick={() => {}}>{props.credential?.device ? 'Change' : 'Add' }</SmallButton>
+                                &nbsp;<SmallButton onClick={props.onAddDeviceClicked}>{props.credential?.device ? 'Change' : 'Add' }</SmallButton>
                             </CredentialValue>
                         </CredentialSet>
                     

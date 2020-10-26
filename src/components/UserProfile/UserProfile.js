@@ -69,6 +69,10 @@ function UserProfile() {
         history.push('/me/enroll-sms');
     }
 
+    const handleAddDeviceClicked = () => {
+        history.push('/me/enroll-device');
+    }
+
     const handleYubikeyOtpClicked = () => {
         history.push('/me/enroll-yubikeyotp');
     }
@@ -217,6 +221,7 @@ function UserProfile() {
                         onYubikeyOtpClicked={handleYubikeyOtpClicked}
                         onUserUpdated={handleUserUpdated}
                         onFido2Clicked={handleFido2Clicked}
+                        onAddDeviceClicked={handleAddDeviceClicked}
                     />
                 )
             case LOGOUT_MENU:
@@ -226,6 +231,10 @@ function UserProfile() {
                         handleSignoutClicked={handleSignoutClicked}
                     />
                 )
+            default:
+                return (
+                    <>??</>
+                );
         }
     }
 

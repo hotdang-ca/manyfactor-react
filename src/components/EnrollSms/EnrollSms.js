@@ -4,7 +4,7 @@ import { useHistory } from 'react-router-dom';
 import OTPInput from 'otp-input-react';
 
 import { TokenController } from '../../utils/cachedAssets';
-import { UserController, CredentialsController, ChallengeController, AuthController } from '../../utils/apiProxy';
+import { UserController, CredentialsController, ChallengeController } from '../../utils/apiProxy';
 import { MainContent, SmallButton, LargeButton } from '../CommonStyles';
 
 const supportedAreaCodes = [
@@ -69,7 +69,6 @@ const Content = styled.div`
 
 function EnrollSms() {
     const [ user, setUser ] = useState(null);
-    const [ token, setToken ] = useState(null);
     const [ isLoading, setIsLoading ] = useState(false);
     const [ credential, setCredential ] = useState(null);
     const [ message, setMessage ] = useState(null);
@@ -80,15 +79,14 @@ function EnrollSms() {
     const history = useHistory();
 
     useEffect(() => {
-        const token = TokenController.fetchToken();
-        if (!token) {
+        const savedToken = TokenController.fetchToken();
+        if (!savedToken) {
             history.push('/signed-out');
         }
 
         setMessage('Getting things ready...');
-        UserController.fetchUserDetails(token).then((result) => {
+        UserController.fetchUserDetails(savedToken).then((result) => {
             setMessage(null);
-            setToken(token);
             setUser(result.user);
             setCredential(result.user.credential);
             setIsLoading(false);
@@ -149,7 +147,6 @@ function EnrollSms() {
         setMessage('Verifying code...');
         setIsLoading(true);
         ChallengeController.validate(verifyCode, newSms, user.id).then(([result, token]) => {
-
             TokenController.storeToken(token);
             setMessage('Saving factor to profile...');
 

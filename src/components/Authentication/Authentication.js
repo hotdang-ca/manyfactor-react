@@ -202,8 +202,6 @@ function Authentication() {
             setSms(sms);
             setSub(user.id);
 
-           
-
             // preference? sms | email | yubikey | fido
             const { preferredLoginMethod } = user;
 
@@ -346,6 +344,9 @@ function Authentication() {
                                 </PaddedContainer>
                             </>
                         );
+                        break;
+                    default:
+                        loginJsx = <>?</>;
                 }
 
                 return (
@@ -421,7 +422,7 @@ function Authentication() {
                     <>
                         <PaddedContainer>
                             <FirstThirdContainer>
-                                <p><LargeBlockText>Passwords as a security mechanism is dead. </LargeBlockText>A password can be easily guessed, be <a target="_blank" href="https://www.troyhunt.com/introducing-306-million-freely-downloadable-pwned-passwords/">made available</a> through the web, and are otherwise a nuisance.</p>
+                                <p><LargeBlockText>Passwords as a security mechanism is dead. </LargeBlockText>A password can be easily guessed, be <a target="_blank" rel="noopener noreferrer" href="https://www.troyhunt.com/introducing-306-million-freely-downloadable-pwned-passwords/">made available</a> through the web, and are otherwise a nuisance.</p>
                                 <p>2FA (2-Factor-Authentication) as it exists popularly today is pretty good, but still has their risks, and you end up providing a part of your personal identity (your phone number) to a third party whom you may not trust (nor should you, according to reports of data breaches even amongst the largest, most trust-worthy companies).</p>
                                 <p><strong>Manyfactor.io</strong> is a service that compliments the existing common 2FA infrastructure employed by most services, making it more secure by anonymizing your email or SMS that you provide them, and protecting the corresponding token requests by stronger factors, or even a combination of them.</p>
                                 <p>Our passion is simple: <strong>Eliminate Passwords</strong>, and our goal is to eventually not require this service, and instead help in the cause of declaring the death of the password, and to rush in the era of more secure methods of authentication that <em>already exists</em>, but for variuos reasons, are not yet prevalent.</p>

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { MainContent, SmallButton, CenteredContainer, LargeButton, PaddedContainer, Input, CodeArea } from '../CommonStyles';
+import { MainContent, SmallButton, CenteredContainer, LargeButton, PaddedContainer, Input } from '../CommonStyles';
 import { useHistory } from 'react-router-dom';
 import { UserController, CredentialsController, ChallengeController } from '../../utils/apiProxy';
 import { TokenController } from '../../utils/cachedAssets';
 
-function EnrollYubikeyOtp(props) {
+function EnrollYubikeyOtp() {
     const [ currentScreen, setCurrentScreen] = useState(null);
     const [ otp, setOtp ] = useState(null);
     const [ isLoading, setIsLoading ] = useState(false);

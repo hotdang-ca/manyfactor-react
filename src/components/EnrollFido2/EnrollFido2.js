@@ -12,7 +12,6 @@ function EnrollFido2() {
     const [ user, setUser ] = useState(null);
     const [ message, setMessage ] = useState(null);
     const [ credentialOptions, setCredentialOptions ] = useState(null);
-    const [ enrollmentCredential, setEnrollmentCredential ] = useState(null);
     const [ loadingMessage, setLoadingMessage ] = useState(null);
 
     const history = useHistory();
@@ -32,7 +31,7 @@ function EnrollFido2() {
                 setCurrentScreen('validateFido');
             });
         });
-    }, [credentialOptions]);
+    }, [ credentialOptions ]);
 
     useEffect(() => {
         const token = TokenController.fetchToken();

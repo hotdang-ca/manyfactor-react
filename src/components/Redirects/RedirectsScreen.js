@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import randomWords from 'random-words';
-import { useHistory, Link } from 'react-router-dom';
 
 import { nameForCurrentScreen, formatSms, cleanNumber } from '../../utils/stringHelpers';
 import { RedirectsController, ChallengeTypes, NumbersController, ProvidersController, SourceTypes, DevicesController } from '../../utils/apiProxy';
@@ -25,7 +24,7 @@ const SOURCE_SMS = 'sms-challenge';
 const SOURCE_DEVICE = 'device-challenge';
 
 function RedirectsScreen(props) {
-    const { message, currentScreen, credential, providers, redirects, devices } = props;
+    const { message, currentScreen, credential, providers, redirects } = props;
 
     const [ currentStep, setCurrentStep ] = useState();
     const [ source, setSource ] = useState(null);
@@ -40,8 +39,6 @@ function RedirectsScreen(props) {
     const [ isFindingNumber, setIsFindingNumber ] = useState(false);
     const [ foundNumber, setFoundNumber ] = useState(null);
     const [ selectedProvider, setSelectedProvider ] = useState(null);
-
-    const history = useHistory();
 
     const handleProviderChanged = (e) => {
         if (!e || !e.target || !e.target.value) {
@@ -252,14 +249,14 @@ function RedirectsScreen(props) {
         setCurrentStep('selectDestination');
     }
 
-    const handleBrowserNotificationOptInClicked = () => {
-        if (window.OneSignal) {
-            window.OneSignal.push(() => {
-                window.OneSignal.provideUserConsent(true);
-                window.OneSignal.setExternalUserId(props.user.id);
-            });
-        }
-    }
+    // const handleBrowserNotificationOptInClicked = () => {
+    //     if (window.OneSignal) {
+    //         window.OneSignal.push(() => {
+    //             window.OneSignal.provideUserConsent(true);
+    //             window.OneSignal.setExternalUserId(props.user.id);
+    //         });
+    //     }
+    // }
 
     const renderRedirectHome = () => {
         const { redirects } = props;
@@ -524,7 +521,7 @@ function RedirectsScreen(props) {
                         }
 
                         {
-                            destinationType === ChallengeTypes.EMAIL || destinationType === ChallengeTypes.SMS
+                            (destinationType === ChallengeTypes.EMAIL || destinationType === ChallengeTypes.SMS)
                             &&
                             <>
                                 <p>We will send incoming messages to <strong>{ (destinationType === ChallengeTypes.SMS ? formatSms(destination) : destination ) || <>the value below</>}</strong></p>
