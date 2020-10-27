@@ -18,6 +18,7 @@ import {
     LastThirdContainer,
     LargeBlockText,
 } from '../CommonStyles';
+import { captureRejectionSymbol } from 'events';
 
 const AppHeader = styled.h1`
   font-size: ${props => props.secondary ? '1.4rem' : '2rem'};  
@@ -191,7 +192,7 @@ function Authentication() {
             const { credential } = response;
 
             // TODO: determine preferred factor. For now, we will use email
-            const { email, sms, user } = credential;
+            const { email, sms, user, deviceId } = credential;
 
             if (!email || !user) {
                 setIsLoading(false);
@@ -248,6 +249,17 @@ function Authentication() {
                         setLoadingMessage('');
                     }
                 });
+            } else
+            if (preferredLoginMethod === ChallengeTypes.DEVICE) {
+               ChallengeController.newMobileChallenge(deviceId, user.id).then((response) => {
+                   if (response === 'ok') {
+                       setDestination(deviceId);
+                       setLoginMethod(preferredLoginMethod);
+                       setEnrollmentStep(1);
+                       setIsLoading(false);
+                       setLoadingMessage('');
+                   }
+                });
             }
         }).catch((err) => {
             setIsLoading(false);
@@ -270,12 +282,16 @@ function Authentication() {
             case 1:
                 let loginJsx;
 
+                
                 switch (loginMethod) {
                     case ChallengeTypes.EMAIL:
                     case ChallengeTypes.SMS:
+                    case ChallengeTypes.DEVICE:
+                        const nameForDestination = destination !== email || destination !== sms ? 'your mobile device.' : destination;
+
                         loginJsx = 
                         (<>
-                            <p>A 6-digit token has been sent to {destination}. Check your {destination}, and input the code below.</p>
+                            <p>A 6-digit token has been sent to {nameForDestination}. Check {nameForDestination}, and input the code below.</p>
 
                             <Form onSubmit={validateOtp}>
                                 <OTPInput
