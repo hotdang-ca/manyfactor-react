@@ -43,7 +43,7 @@ function FactorsScreen(props) {
         if (!credential) {
 
         }
-        const { email, sms, yubikeyIdentifier, fidoCredentialId } = credential;
+        const { email, sms, yubikeyIdentifier, fidoCredentialId, deviceId } = credential;
         const { preferredLoginMethod } = props;
 
         const usedFactors = [];
@@ -58,6 +58,9 @@ function FactorsScreen(props) {
         }
         if (fidoCredentialId) {
             usedFactors.push({fidoCredentialId, type: ChallengeTypes.FIDO});
+        }
+        if (deviceId) {
+            usedFactors.push({ deviceId, type: ChallengeTypes.DEVICE });
         }
 
         return usedFactors.map((factor) => {
