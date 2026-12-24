@@ -41,6 +41,9 @@ function RedirectsScreen(props) {
     const [ foundNumber, setFoundNumber ] = useState(null);
     const [ selectedProvider, setSelectedProvider ] = useState(null);
 
+    const [purchasedNumber, setPurchasedNumber] = useState(null);
+    const ownedNumbers = (props.user.phoneNumbers ?? []).map(record => record.phoneNumber);
+    if (purchasedNumber) ownedNumbers.push(purchasedNumber);
     const [pendingDeletion, setPendingDeletion] = useState(null);
 
     function showError(error) {
@@ -112,6 +115,10 @@ function RedirectsScreen(props) {
         NumbersController.searchNumber(sourceRegion).then((result) => {
             setIsFindingNumber(false);
             setSourceType(SourceTypes.SMS);
+            if (!result.phoneNumber) {
+                setErrorMessage('No number is available in this region.');
+                return;
+            }
             setFoundNumber(result.phoneNumber);
             setCurrentStep('numberRequested');
 
@@ -133,12 +140,13 @@ function RedirectsScreen(props) {
         setIsSaving(true);
         setErrorMessage(null);
         try {
-            if (sourceType === SourceTypes.SMS) {
+            if (sourceType === SourceTypes.SMS && !ownedNumbers.includes(foundNumber)) {
                 await NumbersController.purchaseNumber(TokenController.fetchToken(), foundNumber);
+                setPurchasedNumber(foundNumber);
             }
             await RedirectsController.add({
                 source, destination, sourceType, destinationType,
-                sharedSecondarySource: selectedProvider?.phoneNumbers,
+                sharedSecondarySource: sourceType === SourceTypes.SHARED_SMS ? selectedProvider.phoneNumbers : undefined,
             }, props.user.id);
             setCurrentStep('done');
         } catch (error) {
@@ -410,7 +418,7 @@ function RedirectsScreen(props) {
                             }
 
                             {
-                                destinationType === ChallengeTypes.EMAIL && <p>We will redirect that message to your {destinationType} at <strong>{ChallengeTypes.EMAIL}</strong>.</p>
+                                destinationType === ChallengeTypes.EMAIL && <p>We will redirect that message to your {destinationType} at <strong>{destination}</strong>.</p>
                             }            
                             {
                                 destinationType === ChallengeTypes.DEVICE && <p>We will redirect that message to your Mobile device (name of device coming soon :)</p>
@@ -532,9 +540,17 @@ function RedirectsScreen(props) {
                         <h3>Configure the source</h3>
                         <p>You have selected { sourceType } as the source.</p>
                         {
-                            props.user.phoneNumbers && props.user.phoneNumbers.length && sourceType === ChallengeTypes.SMS
-                            ? <p><strong>You already have a purchased number. During the beta, consider just using the one number.</strong></p>
-                            :  sourceType === ChallengeTypes.SMS ?
+                            sourceType === SourceTypes.SMS && ownedNumbers.length > 0
+                            ? ownedNumbers.map(number => (
+                                <LargeButton key={number} onClick={() => {
+                                    setFoundNumber(number);
+                                    setSource(cleanNumber(number));
+                                    setCurrentStep('selectDestinationSettings');
+                                }}>
+                                    Use {formatSms(cleanNumber(number))}
+                                </LargeButton>
+                            ))
+                            : sourceType === SourceTypes.SMS ?
                             <>
                                 {
                                     isFindingNumber 
@@ -574,7 +590,7 @@ function RedirectsScreen(props) {
 
                                 <LargeButton
                                     onClick={sourceType === ChallengeTypes.SMS ? handleSelectSourceSMSClicked : handleSelectSourceEmailClicked}
-                                    disabled={!sourceRegion || (sourceType === ChallengeTypes.SMS && props.user.phoneNumbers && props.user.phoneNumbers.length)}
+                                    disabled={!sourceRegion || isFindingNumber || (sourceType === SourceTypes.SMS && ownedNumbers.length > 0)}
                                 >
                                     Next
                                 </LargeButton>

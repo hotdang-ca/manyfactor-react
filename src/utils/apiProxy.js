@@ -46,7 +46,7 @@ async function post(path, body) {
     return response.json();
 }
 
-async function challenge(type, sub, destination = undefined) {
+async function startLoginChallenge(type, sub, destination = undefined) {
     const { status } = await post('/challenges/new', { type, sub, destination });
     if (status !== 'ok') throw new Error('Unable to start sign-in. Please try again.');
     return status;
@@ -61,11 +61,11 @@ async function verify(path, body) {
 }
 
 export const ChallengeController = {
-    startLogin: challenge,
-    newEmail: (email, sub) => challenge(ChallengeTypes.EMAIL, sub, email),
-    newSms: (sms, sub) => challenge(ChallengeTypes.SMS, sub, sms),
-    newMobileChallenge: (deviceId, sub) => challenge(ChallengeTypes.DEVICE, sub, deviceId),
-    newYubikeyOtp: (email, sub) => challenge(ChallengeTypes.YUBIKEYOTP, sub, email),
+    startLogin: startLoginChallenge,
+    newEmail: (email, sub) => startLoginChallenge(ChallengeTypes.EMAIL, sub, email),
+    newSms: (sms, sub) => startLoginChallenge(ChallengeTypes.SMS, sub, sms),
+    newMobileChallenge: (deviceId, sub) => startLoginChallenge(ChallengeTypes.DEVICE, sub, deviceId),
+    newYubikeyOtp: (email, sub) => startLoginChallenge(ChallengeTypes.YUBIKEYOTP, sub, email),
     validate: (challengeResponse, principal, sub) =>
         verify('/challenges/validate', { challengeResponse, principal, sub }),
     validateYubikeyOtp: (yubotp, principal, sub) =>

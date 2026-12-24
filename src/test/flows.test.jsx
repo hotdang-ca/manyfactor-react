@@ -10,7 +10,7 @@ const { email, id, user } = login.signin.credential;
 const token = 'header.' + btoa(JSON.stringify({ sub: user.id })) + '.signature';
 const profile = {
     ...user, firstName: 'Ada', lastName: 'Lovelace', devices: [], phoneNumbers: [], redirects: [],
-    credential: { email, id, hasFido: true, hasYubikey: true, sms: null, deviceId: null },
+    credential: { email, id, hasFido: false, hasYubikey: false, sms: null, deviceId: null },
 };
 
 function open(path) {
@@ -24,10 +24,10 @@ function protectedResponse(request, data) {
     return data ? HttpResponse.json(data) : new HttpResponse(null, { status: 204 });
 }
 
-function serveProfile(redirects = []) {
+function serveProfile(redirects = [], credential = profile.credential) {
     server.use(
         http.get('/api/v1/users/' + user.id, ({ request }) =>
-            protectedResponse(request, { user: { ...profile, redirects } })),
+            protectedResponse(request, { user: { ...profile, redirects, credential } })),
         http.get('/api/v1/providers', () => HttpResponse.json({ providers: [] })),
     );
 }
@@ -66,8 +66,30 @@ test('a User signs up, verifies email, and opens their profile and Auth Factors'
     ]);
     await ui.click(screen.getAllByText('Login Security')[0]);
     expect(screen.getByText(email)).toBeVisible();
+});
+
+test('an existing User signs in by email and sees their enrolled Auth Factors', async () => {
+    serveProfile([], { ...profile.credential, hasFido: true, hasYubikey: true });
+    server.use(
+        http.post('/api/v1/auth/signin', () => HttpResponse.json(login.signin)),
+        http.post('/api/v1/challenges/new', () => HttpResponse.json(login.created)),
+        http.post('/api/v1/challenges/validate', () =>
+            HttpResponse.json(login.validated, { headers: { 'x-access-token': token } })),
+        http.put('/api/v1/users/' + user.id, ({ request }) =>
+            new HttpResponse(null, { status: request.headers.get('x-access-token') === token ? 403 : 401 })),
+    );
+    const ui = open('/auth/login');
+    await ui.type(screen.getByPlaceholderText('your email address'), email);
+    await ui.click(screen.getByText('Next'));
+    await ui.type(await screen.findByLabelText('Verification code'), '012345');
+    await ui.click(screen.getByText('Validate'));
+    await ui.click(await screen.findByText('Go to Your Profile'));
+    await screen.findByText('Ada Lovelace');
+    await ui.click(screen.getAllByText('Login Security')[0]);
     expect(screen.getByText('fido')).toBeVisible();
     expect(screen.getByText('yubikey-otp')).toBeVisible();
+    await ui.click(screen.getByText('fido'));
+    expect(await screen.findByText(/do not have permission/)).toBeVisible();
 });
 
 function signedIn(path = '/me') {
@@ -101,7 +123,7 @@ test('a User creates, views and deletes an email Redirect', async () => {
     await ui.selectOptions(screen.getByLabelText('Source'), 'email');
     await ui.selectOptions(screen.getByLabelText('Destination'), email);
     for (let step = 0; step < 3; step++) await ui.click(screen.getByText('Next'));
-    await ui.click(screen.getByText('Save'));
+    await ui.click(screen.getByRole('button', { name: 'Save' }));
     await ui.click(await screen.findByText('Back to Profile'));
     expect(redirects[0]).toMatchObject({
         source: expect.stringMatching(/@manyfactor\.io$/), sourceType: 'email',
@@ -133,7 +155,7 @@ test('a User can add their first device and sees a denied lookup without losing 
     );
     const ui = signedIn('/me/enroll-device');
     await ui.click(await screen.findByRole('button', { name: 'Add' }));
-    await ui.click(await screen.findByText('Next'));
+    await ui.click(await screen.findByRole('button', { name: 'Next' }));
     expect(await screen.findByText(/do not have permission/)).toBeVisible();
     expect(sessionStorage.getItem('io.manyfactor.TOKEN')).toBe(token);
 });
@@ -184,4 +206,60 @@ test('opening the inbox leaves bodies unread until the User chooses to view a Re
     await ui.click(screen.getByText(/View all messages/));
     expect(await screen.findByText('Example message')).toBeVisible();
     expect(reads).toBe(1);
+});
+
+test.each(['yubikeyotp', 'sms', 'fido2', 'device'])('a denied profile blocks %s enrollment', async factor => {
+    server.use(http.get('/api/v1/users/' + user.id, () => new HttpResponse(null, { status: 403 })));
+    signedIn('/me/enroll-' + factor);
+    await screen.findByText(/do not have permission/);
+    expect(screen.queryByRole('button', { name: /^(Next|Get Started|Add)$/ })).toBeNull();
+    expect(screen.queryByLabelText('Phone number')).toBeNull();
+});
+
+test('a denied Auth Factor update leaves the User on the enrollment form', async () => {
+    serveProfile();
+    server.use(http.put('/api/v1/auth/update/' + id, ({ request }) =>
+        new HttpResponse(null, { status: request.headers.get('x-access-token') === token ? 403 : 401 })));
+    const ui = signedIn('/me/enroll-yubikeyotp');
+    await ui.click(await screen.findByRole('button', { name: 'Next' }));
+    await ui.type(screen.getByPlaceholderText('Yubikey OTP'), 'c'.repeat(44));
+    await ui.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/do not have permission/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeVisible();
+});
+
+test('retrying a denied SMS Redirect does not buy the number twice', async () => {
+    serveProfile();
+    const phoneNumber = '+12045550123';
+    let purchases = 0;
+    let attempts = 0;
+    server.use(
+        http.get('/api/v1/numbers/any', ({ request }) => protectedResponse(request, { phoneNumber })),
+        http.post('/api/v1/numbers/purchase/:number', ({ request, params }) => {
+            if (params.number !== phoneNumber) return new HttpResponse(null, { status: 400 });
+            purchases++;
+            return protectedResponse(request, phoneNumber);
+        }),
+        http.post('/api/v1/users/' + user.id + '/redirects', async ({ request }) => {
+            attempts++;
+            if (attempts === 1) return new HttpResponse(null, { status: 403 });
+            return protectedResponse(request, { redirect: await request.json() });
+        }),
+    );
+    const ui = signedIn();
+    await screen.findByText('Ada Lovelace');
+    await ui.click(screen.getAllByText('Redirects')[0]);
+    await ui.click(screen.getByText('Add your first redirect'));
+    await ui.selectOptions(screen.getByLabelText('Source'), 'sms');
+    await ui.selectOptions(screen.getByLabelText('Destination'), email);
+    await ui.click(screen.getByText('Next'));
+    await ui.click(screen.getByText('Next'));
+    await screen.findByText('Number request');
+    await ui.click(screen.getByText('Next'));
+    await ui.click(screen.getByText('Next'));
+    await ui.click(screen.getByText('Save'));
+    await screen.findByText(/do not have permission/);
+    await ui.click(screen.getByText('Save'));
+    await screen.findByText('Back to Profile');
+    expect(purchases).toBe(1);
 });

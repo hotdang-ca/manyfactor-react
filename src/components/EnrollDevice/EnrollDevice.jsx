@@ -246,13 +246,13 @@ function EnrollDevice() {
                             </Content>
 
                             <Content>
-                                <NumericInput value={verifyCode} onChange={handleVerifyCodeChanged} length={6} />
+                                <NumericInput value={verifyCode} onChange={handleVerifyCodeChanged} />
                             </Content>
 
                             <Content>
                                 {
                                     <LargeButton
-                                        disabled={isConfirming || verifyCode?.length < 6 }
+                                        disabled={isConfirming || verifyCode?.length !== 6 }
                                         onClick={handleVerifyCodeClicked}
                                     >
                                         { isConfirming ? 'Verifying...' : 'Verify' }

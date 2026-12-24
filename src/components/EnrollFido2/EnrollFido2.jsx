@@ -40,8 +40,10 @@ function EnrollFido2() {
 
     async function handleGetStartedClicked() {
         setMessage(null);
+        setIsLoading(true);
         try {
             const publicKey = await ChallengeController.getFido2Options(user.id);
+            setIsLoading(false);
             setCurrentScreen('askForCredentials');
             const fido2 = await create({ publicKey });
             setIsLoading(true);
@@ -117,18 +119,12 @@ function EnrollFido2() {
                 return (
                     <>
                         <h3>Device Verification</h3>
-                        <p>
-                            We've stored your info. Let's set up a challenge to test.
-                        </p>
-                        {
-                            isLoading &&
-                            <PaddedContainer>
-                                {loadingMessage || 'Loading...'}
-                            </PaddedContainer>
-                        }
-
+                        <p>Test your new hardware key with a Login Challenge.</p>
+                        <LargeButton onClick={handleTestChallengeClicked}>Verify</LargeButton>
                     </>
                 );
+            case 'askForCredentials':
+                return <p>Follow your browser’s instructions to register the hardware key.</p>;
             default:
                 return (
                     <>
@@ -138,7 +134,6 @@ function EnrollFido2() {
                         <ImportantParagraph>Important: You will need Chrome, Edge, Opera, or recent versions of Safari. Maybe we can determine that by the existence of <code>navigator.credentials</code>?</ImportantParagraph>
                         <PaddedContainer>
                             <LargeButton
-                                disabled={!user}
                                 onClick={handleGetStartedClicked}
                             >
                                 Get Started
@@ -153,7 +148,7 @@ function EnrollFido2() {
             <h2>Enroll FIDO Hardware Key</h2>
             { message || '' }
             {
-                isLoading ? (loadingMessage || 'Getting things ready...') : renderScreen(currentScreen)
+                isLoading ? (loadingMessage || 'Getting things ready...') : credential && renderScreen(currentScreen)
             }
         </MainContent>
     );

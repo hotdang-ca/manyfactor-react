@@ -240,7 +240,7 @@ function Authentication() {
                             <p>Enter the 6-digit code sent to {channel}.</p>
 
                             <Form onSubmit={validateOtp}>
-                                <NumericInput value={OTP} onChange={otpChanged} length={6} />
+                                <NumericInput value={OTP} onChange={otpChanged} />
 
                                 {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
 
@@ -343,7 +343,7 @@ function Authentication() {
                         <p>If you've checked there, and you still haven't received it, <ChromelessButton onClick={handleSendAnotherClicked}>send another</ChromelessButton>. This will clear the old challenge, and set up a new one.</p>
 
                         <Form onSubmit={validateOtp}>
-                            <NumericInput value={OTP} onChange={otpChanged} length={6} />
+                            <NumericInput value={OTP} onChange={otpChanged} />
 
                             {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
                             <LargeButton

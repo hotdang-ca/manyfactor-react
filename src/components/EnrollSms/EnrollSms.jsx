@@ -172,7 +172,7 @@ function EnrollSms() {
                     </Content>
 
                     <Content>
-                        <NumericInput value={verifyCode} onChange={handleVerifyCodeChanged} length={6} />
+                        <NumericInput value={verifyCode} onChange={handleVerifyCodeChanged} />
                     </Content>
 
                     <Content>
@@ -211,7 +211,7 @@ function EnrollSms() {
                 { 
                 !isLoading && 
                     <Content>
-                        <NumericInput value={newSms} onChange={smsChanged} length={10} />
+                        <NumericInput value={newSms} onChange={smsChanged} purpose="phone" />
                     </Content>
                 }
 

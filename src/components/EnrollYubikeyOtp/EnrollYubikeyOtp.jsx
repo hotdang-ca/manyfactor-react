@@ -183,7 +183,7 @@ function EnrollYubikeyOtp() {
             <PaddedContainer>
                 <CenteredContainer>
                     { message }
-                    { isLoading ? 'Getting things ready...' : renderCurrentScreen(currentScreen) }
+                    { isLoading ? 'Getting things ready...' : credential && renderCurrentScreen(currentScreen) }
                 </CenteredContainer>
             </PaddedContainer>
 
