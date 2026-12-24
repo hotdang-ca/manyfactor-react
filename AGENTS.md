@@ -13,3 +13,5 @@ Default five-label triage vocabulary (`needs-triage`, `needs-info`, `ready-for-a
 The [Manyfactor roadmap](https://github.com/hotdang-ca/manyfactor-api/issues/13) tracks work across repositories.
 
 Use the [API glossary](https://github.com/hotdang-ca/manyfactor-api/blob/master/GLOSSARY.md) and [decisions](https://github.com/hotdang-ca/manyfactor-api/tree/master/docs/adr). In the shared workspace these are in `../manyfactor-api/`.
+
+When the last implementation ticket closes or a phase review is requested, follow the [phase acceptance checklist](https://github.com/hotdang-ca/manyfactor-api/blob/master/docs/acceptance/README.md) in `../manyfactor-api/docs/acceptance/README.md` before closing the epic.
