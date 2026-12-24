@@ -147,6 +147,7 @@ test('a User creates, views and deletes an email Redirect', async () => {
 });
 
 test('an expired session offers a working sign-in link', async () => {
+    serveProfile();
     server.use(http.get('/api/v1/users/' + user.id, () => new HttpResponse(null, { status: 401 })));
     const ui = signedIn();
     await ui.click(await screen.findByText('Sign In Again'));
