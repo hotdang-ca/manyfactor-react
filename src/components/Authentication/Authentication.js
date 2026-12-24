@@ -18,7 +18,6 @@ import {
     LastThirdContainer,
     LargeBlockText,
 } from '../CommonStyles';
-import { captureRejectionSymbol } from 'events';
 
 const AppHeader = styled.h1`
   font-size: ${props => props.secondary ? '1.4rem' : '2rem'};  
@@ -34,7 +33,6 @@ const AppHeader = styled.h1`
 
 function Authentication() {
     const [email, setEmail] = useState('');
-    const [sms, setSms] = useState(null);
     const [sub, setSub] = useState('');
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
@@ -47,17 +45,16 @@ function Authentication() {
     const [canSubmitChallenge, setCanSubmitChallenge] = useState(false);
     const [shouldLogin, setShouldLogin] = useState(false);
     const [isSignedIn, setIsSignedIn] = useState(false);
-    const [destination, setDestination] = useState(null);
     const [otpVerify, setOtpVerify] = useState(null);
     const [ credentialResponse, setCredentialResponse ] = useState(null);
     const [ loginMethod, setLoginMethod ] = useState(null);
 
     const history = useHistory();
-    const match = useRouteMatch();
+    const { action } = useRouteMatch().params;
 
     useEffect(() => {
-        if (match.params && match.params.action) {
-            const isLogin = match.params.action === 'login';
+        if (action) {
+            const isLogin = action === 'login';
 
             if (isLogin) {
                 setEnrollmentStep(0);
@@ -65,7 +62,7 @@ function Authentication() {
 
             setShouldLogin(isLogin);
         }
-    }, [match.params.action]);
+    }, [action]);
 
 
     const otpChanged = (input) => {
@@ -77,7 +74,7 @@ function Authentication() {
         setIsLoading(true);
         setLoadingMessage('Validating token...');
 
-        ChallengeController.validate(OTP, destination, sub).then(([response, jwtToken]) => {
+        ChallengeController.validate(OTP, email, sub).then(([response, jwtToken]) => {
             // response has a header... can we get it from here?
             if (response === 'success') {
                 setIsLoading(false);
@@ -187,83 +184,24 @@ function Authentication() {
         setIsLoading(true);
         setLoadingMessage('Checking credential...');
 
-        AuthController.signIn(email).then((response) => {
-            // todo: 
-            const { credential } = response;
-
-            // TODO: determine preferred factor. For now, we will use email
-            const { email, sms, user, deviceId } = credential;
-
-            if (!email || !user) {
-                setIsLoading(false);
-                setErrorMessage('No email to be able to challenge against.');
-            }
-
-            setEmail(email);
-            setSms(sms);
-            setSub(user.id);
-
-            // preference? sms | email | yubikey | fido
-            const { preferredLoginMethod } = user;
-
+        setErrorMessage('');
+        AuthController.signIn(email).then(async ({ credential }) => {
+            const { id, preferredLoginMethod: type } = credential.user;
+            setEmail(credential.email);
+            setSub(id);
             setLoadingMessage('Setting up challenge...');
-            if (preferredLoginMethod === ChallengeTypes.FIDO) {
-                ChallengeController.getFido2ChallengeOptions(credential.id).then((credentialChallengeResponse) => {
-                    setCredentialResponse(credentialChallengeResponse);
-                    setLoginMethod(preferredLoginMethod);
-                    setDestination('');
-                    setEnrollmentStep(1);
-                    setIsLoading(false);
-                    setLoadingMessage('');
-                });
-            } else
-            if (preferredLoginMethod === ChallengeTypes.YUBIKEYOTP) {
-                ChallengeController.newYubikeyOtp(email, user.id).then((yubikeyResponse) => {
-                    if (yubikeyResponse === 'ok') {
-                        setDestination('');
-                        setLoginMethod(preferredLoginMethod);
-                        setEnrollmentStep(1);
-                        setIsLoading(false);
-                        setLoadingMessage('');
-                    }
-                });
-            } else
-            if (preferredLoginMethod === ChallengeTypes.SMS) {
-                ChallengeController.newSms(sms, user.id).then((smsResponse) => {
-                    if (smsResponse === 'ok') {
-                        setDestination(sms);
-                        setLoginMethod(preferredLoginMethod);
-                        setEnrollmentStep(1);
-                        setIsLoading(false);
-                        setLoadingMessage('');
-                    }
-                });
-            } else
-            if (preferredLoginMethod === ChallengeTypes.EMAIL) {
-                ChallengeController.newEmail(email, user.id).then((response) => {
-                    if (response === 'ok') {
-                        setDestination(email);
-                        setLoginMethod(preferredLoginMethod);
-                        setEnrollmentStep(1);
-                        setIsLoading(false);
-                        setLoadingMessage('');
-                    }
-                });
-            } else
-            if (preferredLoginMethod === ChallengeTypes.DEVICE) {
-               ChallengeController.newMobileChallenge(deviceId, user.id).then((response) => {
-                   if (response === 'ok') {
-                       setDestination(deviceId);
-                       setLoginMethod(preferredLoginMethod);
-                       setEnrollmentStep(1);
-                       setIsLoading(false);
-                       setLoadingMessage('');
-                   }
-                });
+            if (type === ChallengeTypes.FIDO) {
+                setCredentialResponse(await ChallengeController.getFido2ChallengeOptions(credential.id));
+            } else {
+                await ChallengeController.startLogin(type, id);
             }
-        }).catch((err) => {
-            setIsLoading(false);
+            setLoginMethod(type);
+            setEnrollmentStep(1);
+        }).catch(err => {
             setErrorMessage(err.message);
+        }).finally(() => {
+            setIsLoading(false);
+            setLoadingMessage('');
         });
     }
 
@@ -287,11 +225,15 @@ function Authentication() {
                     case ChallengeTypes.EMAIL:
                     case ChallengeTypes.SMS:
                     case ChallengeTypes.DEVICE:
-                        const nameForDestination = destination !== email || destination !== sms ? 'your mobile device.' : destination;
+                        const channel = {
+                            [ChallengeTypes.EMAIL]: email,
+                            [ChallengeTypes.SMS]: 'your phone by SMS',
+                            [ChallengeTypes.DEVICE]: 'your enrolled device',
+                        }[loginMethod];
 
-                        loginJsx = 
+                        loginJsx =
                         (<>
-                            <p>A 6-digit token has been sent to {nameForDestination}. Check {nameForDestination}, and input the code below.</p>
+                            <p>Enter the 6-digit code sent to {channel}.</p>
 
                             <Form onSubmit={validateOtp}>
                                 <OTPInput
@@ -438,7 +380,7 @@ function Authentication() {
                     <>
                         <PaddedContainer>
                             <FirstThirdContainer>
-                                <p><LargeBlockText>Passwords as a security mechanism is dead. </LargeBlockText>A password can be easily guessed, be <a target="_blank" rel="noopener noreferrer" href="https://www.troyhunt.com/introducing-306-million-freely-downloadable-pwned-passwords/">made available</a> through the web, and are otherwise a nuisance.</p>
+                                <p><LargeBlockText as="span">Passwords as a security mechanism is dead. </LargeBlockText>A password can be easily guessed, be <a target="_blank" rel="noopener noreferrer" href="https://www.troyhunt.com/introducing-306-million-freely-downloadable-pwned-passwords/">made available</a> through the web, and are otherwise a nuisance.</p>
                                 <p>2FA (2-Factor-Authentication) as it exists popularly today is pretty good, but still has their risks, and you end up providing a part of your personal identity (your phone number) to a third party whom you may not trust (nor should you, according to reports of data breaches even amongst the largest, most trust-worthy companies).</p>
                                 <p><strong>Manyfactor.io</strong> is a service that compliments the existing common 2FA infrastructure employed by most services, making it more secure by anonymizing your email or SMS that you provide them, and protecting the corresponding token requests by stronger factors, or even a combination of them.</p>
                                 <p>Our passion is simple: <strong>Eliminate Passwords</strong>, and our goal is to eventually not require this service, and instead help in the cause of declaring the death of the password, and to rush in the era of more secure methods of authentication that <em>already exists</em>, but for variuos reasons, are not yet prevalent.</p>
@@ -489,7 +431,6 @@ function Authentication() {
             const { user } = signUpResponse;
 
             setSub(user.id);
-            setDestination(email);
 
             setErrorMessage();
             setLoadingMessage('Setting up challenge...');

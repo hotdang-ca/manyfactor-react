@@ -33,6 +33,17 @@ const decodeJwt = (jwt) => {
 }
 
 export const ChallengeController = {
+    startLogin: async (type, sub) => {
+        const response = await fetch('/api/challenges/new', {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify({ type, sub }),
+        });
+        if (!response.ok || (await response.json()).status !== 'ok') {
+            throw new Error('Unable to start sign-in. Please try again.');
+        }
+    },
+
     newEmail: (email, sub) => {
         const options = {
             method: 'post',
