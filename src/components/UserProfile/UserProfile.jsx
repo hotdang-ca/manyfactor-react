@@ -22,47 +22,30 @@ const UserProfileContainer = styled.div`
 `;
 
 function UserProfile() {
-    const [ user, setUser ] = useState(null);
-    const [ token, setToken ] = useState(null);
-    const [ currentScreen, setCurrentScreen ] = useState(DETAILS_MENU);
-    const [ message, setMessage ] = useState(null);
-    const [ isLoading, setIsLoading ] = useState(false);
-    const [ credential, setCredential ] = useState(null);
-    const [ redirects, setRedirects ] = useState(null);
-    const [ providers, setProviders ] = useState(null);
-
+    const [user, setUser] = useState(null);
+    const [currentScreen, setCurrentScreen] = useState(DETAILS_MENU);
+    const [message, setMessage] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [providers, setProviders] = useState([]);
+    const token = TokenController.fetchToken();
     const history = useHistory();
 
-    useEffect(() => {
-        const token = TokenController.fetchToken();
-
-        if (token) {
-            setIsLoading(true);
-            UserController.fetchUserDetails(token).then((result) => {
-                ProvidersController.fetchAllProviders().then((providers) => {
-                    console.log('providers', providers);
-
-                    setProviders(providers);
-
-                    setUser(result.user);
-                    setCredential(result.user.credential);
-                    setRedirects(result.user.redirects);
-                    setToken(token);
-                    setIsLoading(false);
-                });
-            }).catch((error) => {
-                setIsLoading(false);
-                const errorJsx = 
-                <>
-                    { error.message}<br/>
-                    <button onClick={() => history.push('/auth')}>Log in again.</button>
-                </>
-    
-                setMessage(errorJsx);
-            });
-        } else {
-            history.push('/signed-out');
+    async function loadProfile() {
+        setIsLoading(true);
+        setMessage(null);
+        try {
+            const result = await UserController.fetchUserDetails(token);
+            setUser(result.user);
+        } catch (error) {
+            setMessage(error.message);
+        } finally {
+            setIsLoading(false);
         }
+    }
+
+    useEffect(() => {
+        loadProfile();
+        ProvidersController.fetchAllProviders().then(setProviders).catch(error => setMessage(error.message));
     }, []);
 
     const handleAddSmsClicked = () => {
@@ -91,49 +74,15 @@ function UserProfile() {
     }
 
     const handleRedirectAdded = () => {
-        setIsLoading(true);
+        setCurrentScreen(DETAILS_MENU);
+        loadProfile();
+    };
 
-        UserController.fetchUserDetails(token).then((result) => {
-            setUser(result.user);
-            setCredential(result.user.credential);
-            setRedirects(result.user.redirects);
-            setToken(token);
-            setIsLoading(false);
-
-            setCurrentScreen(DETAILS_MENU);
-        }).catch((error) => {
-            setIsLoading(false);
-            const errorJsx = 
-            <>
-                { error.message}<br/>
-                <button onClick={() => history.push('/auth')}>Log in again.</button>
-            </>
-
-            setMessage(errorJsx);
-            setCurrentScreen(DETAILS_MENU);
-        });
+    if (!user) {
+        return <MainContent>{isLoading ? 'Loading...' : message}</MainContent>;
     }
+    const { credential, redirects } = user;
 
-    const handleUserUpdated = () => {
-        setIsLoading(true);
-        UserController.fetchUserDetails(token).then((result) => {
-            setUser(result.user);
-            setCredential(result.user.credential);
-            setRedirects(result.user.redirects);
-            setToken(token);
-            setIsLoading(false);
-        }).catch((error) => {
-            setIsLoading(false);
-            const errorJsx = 
-            <>
-                { error.message}<br/>
-                <button onClick={() => history.push('/auth')}>Log in again.</button>
-            </>
-
-            setMessage(errorJsx);
-        });
-    }
-    
     const renderCurrentScreen = (currentScreen) => {
         switch (currentScreen) {
             case TEAM_MENU: 
@@ -165,12 +114,8 @@ function UserProfile() {
                 return (
                     <ScreenContainer>
                         <TwoFactorRequestsScreen
-                            user={user}
                             currentScreen={currentScreen}
-                            isLoading={isLoading}
-                            redirects={redirects}
-                            onScreenChanged={(screen) => setCurrentScreen(REDIRECTS_MENU)}
-                            onRedirectDeleted={handleUserUpdated}
+                            onScreenChanged={() => setCurrentScreen(REDIRECTS_MENU)}
                         />
                     </ScreenContainer>
                 )
@@ -194,7 +139,7 @@ function UserProfile() {
                             redirects={redirects}
                             providers={providers}
                             onDoneClicked={handleRedirectAdded}
-                            onUserUpdated={handleUserUpdated}
+                            onUserUpdated={loadProfile}
                             devices={user.devices}
                         />
                     </>
@@ -219,7 +164,7 @@ function UserProfile() {
                         preferredLoginMethod={user?.preferredLoginMethod}
                         onAddSmsClicked={handleAddSmsClicked}
                         onYubikeyOtpClicked={handleYubikeyOtpClicked}
-                        onUserUpdated={handleUserUpdated}
+                        onUserUpdated={loadProfile}
                         onFido2Clicked={handleFido2Clicked}
                         onAddDeviceClicked={handleAddDeviceClicked}
                         user={user}

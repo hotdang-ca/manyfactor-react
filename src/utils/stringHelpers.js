@@ -5,7 +5,7 @@ export const formatSms = (sms) => {
         return ' a number available in 24-48 hours.';
     }
     
-    if (!sms || !sms.length === 10) {
+    if (!sms || sms.length !== 10) {
         return sms;
     }
 

@@ -1,3 +1,4 @@
+import { QRCodeSVG } from 'qrcode.react';
 import React, { useState } from 'react';
 import randomWords from 'random-words';
 
@@ -40,6 +41,14 @@ function RedirectsScreen(props) {
     const [ foundNumber, setFoundNumber ] = useState(null);
     const [ selectedProvider, setSelectedProvider ] = useState(null);
 
+    const [pendingDeletion, setPendingDeletion] = useState(null);
+
+    function showError(error) {
+        setIsLoading(false);
+        setIsFindingNumber(false);
+        setErrorMessage(error.message);
+    }
+
     const handleProviderChanged = (e) => {
         if (!e || !e.target || !e.target.value) {
             return;
@@ -63,32 +72,19 @@ function RedirectsScreen(props) {
         setSelectedProvider(chosenProvider);
     }
 
-    const handleSelectRedirectTypesClicked = () => {
-        if (destinationType !== ChallengeTypes.DEVICE) {
-            setCurrentStep('selectSourceSettings');
-            return;
+    async function configureDestination(step) {
+        if (destinationType === ChallengeTypes.DEVICE) {
+            setIsLoading(true);
+            try {
+                const device = await DevicesController.createNewDevice();
+                setDestination(device.id);
+                setIsLoading(false);
+            } catch (error) {
+                showError(error);
+                return;
+            }
         }
-
-        setIsLoading(true);
-        DevicesController.createNewDevice().then((newDevice) => {
-            setIsLoading(false);
-            setDestination(newDevice.id);
-            setCurrentStep('selectSourceSettings');
-        });
-    }
-
-    const handleDestinationSelected = () => {  
-        if (destinationType !== ChallengeTypes.DEVICE) {
-            setCurrentStep('selectDestinationSettings');
-            return;
-        }
-
-        setIsLoading(true);
-        DevicesController.createNewDevice().then((newDevice) => {
-            setIsLoading(false);
-            setDestination(newDevice.id);
-            setCurrentStep('selectDestinationSettings');
-        });
+        setCurrentStep(step);
     }
 
     const handleSelectedProviderChosen = () => {
@@ -103,6 +99,9 @@ function RedirectsScreen(props) {
             setFoundNumber(isExistingNumber ? result.phoneNumber : '0000000000');
             
             setIsFindingNumber(false);
+        }).catch(error => {
+            showError(error);
+            setCurrentStep('selectProvider');
         });
     }
 
@@ -116,10 +115,7 @@ function RedirectsScreen(props) {
             setFoundNumber(result.phoneNumber);
             setCurrentStep('numberRequested');
 
-        }).catch((error) => {
-            setIsLoading(false);
-            setErrorMessage(`There was an error: ${error.message}`);
-        });
+        }).catch(showError);
     }
 
     const handleSelectSourceEmailClicked = () => {
@@ -133,53 +129,22 @@ function RedirectsScreen(props) {
         setCurrentStep('review');
     }
 
-    const handleSaveRedirectClicked = () => {
+    async function handleSaveRedirectClicked() {
         setIsSaving(true);
         setErrorMessage(null);
-
-        if (selectedProvider) {
-            // we are using an existing number
-            RedirectsController.add({
-                source,
-                destination,
-                sourceType,
-                destinationType,
-                sharedSecondarySource: selectedProvider.phoneNumbers,
-            }, props.user.id).then((_) => {
-                setIsSaving(false);
-                setCurrentStep('done');
-            });
-        } else if (foundNumber) {
-            // we are purchasing a number
-            NumbersController.purchaseNumber(TokenController.fetchToken(), foundNumber)
-                .then((purchaseResult) => {
-                    if (purchaseResult) {
-                        RedirectsController.add({
-                            source,
-                            destination,
-                            destinationType,
-                            sourceType,
-                        }, props.user.id)
-                            .then((_) => {
-                               setIsSaving(false);
-                                setCurrentStep('done');
-                        });
-                } else {
-                    setIsSaving(false);
-                    setErrorMessage('Touble purchasing number.');
-                }
-            })
-        } else {
-            // we are forwarding an email
-            RedirectsController.add({
-                source,
-                destination,
-                sourceType,
-                destinationType,
-            }, props.user.id).then((_) => {
-                setIsSaving(false);
-                setCurrentStep('done');
-            });
+        try {
+            if (sourceType === SourceTypes.SMS) {
+                await NumbersController.purchaseNumber(TokenController.fetchToken(), foundNumber);
+            }
+            await RedirectsController.add({
+                source, destination, sourceType, destinationType,
+                sharedSecondarySource: selectedProvider?.phoneNumbers,
+            }, props.user.id);
+            setCurrentStep('done');
+        } catch (error) {
+            showError(error);
+        } finally {
+            setIsSaving(false);
         }
     }
 
@@ -229,13 +194,16 @@ function RedirectsScreen(props) {
         props.onDoneClicked();
     }
 
-    const handleDeleteRedirect = (redirectId) => {
-        if (window.confirm('Are you sure you want to delete this?')) {
-            setIsLoading(true);
-            RedirectsController.delete(redirectId, props.user.id).then((_) => {
-                props.onUserUpdated();
-                setIsLoading(false);
-            });
+    async function handleDeleteRedirect(redirectId) {
+        setIsLoading(true);
+        setErrorMessage(null);
+        try {
+            await RedirectsController.delete(redirectId, props.user.id);
+            setPendingDeletion(null);
+            setIsLoading(false);
+            props.onUserUpdated();
+        } catch (error) {
+            showError(error);
         }
     }
 
@@ -286,7 +254,7 @@ function RedirectsScreen(props) {
                     break;
                 case ChallengeTypes.DEVICE:
                     const device = props.devices.find((d) => d.id === redirect.destination);
-                    destinationJsx = <>To <b>{ device.name ? <>&quot;{device.name}&quot;</> : 'your mobile device'}</b></>;
+                    destinationJsx = <>To <b>{ device?.name ? <>&quot;{device.name}&quot;</> : 'your mobile device'}</b></>;
                     break;
                 default:
                     destinationJsx = redirect.destination   
@@ -313,10 +281,15 @@ function RedirectsScreen(props) {
                             </ChromelessButton>
                             &nbsp;|&nbsp;
                             <ChromelessButton
-                                onClick={() => handleDeleteRedirect(redirect.id)}
+                                disabled={isLoading}
+                                onClick={() => pendingDeletion === redirect.id
+                                    ? handleDeleteRedirect(redirect.id)
+                                    : setPendingDeletion(redirect.id)}
                             >
-                                Delete
+                                {pendingDeletion === redirect.id ? 'Confirm deletion' : 'Delete'}
                             </ChromelessButton>
+                            {pendingDeletion === redirect.id &&
+                                <ChromelessButton onClick={() => setPendingDeletion(null)}>Cancel</ChromelessButton>}
                         </FlexRow>
                     </div>
                 </FlexRow>
@@ -467,7 +440,8 @@ function RedirectsScreen(props) {
                         <FullWidthDiv>
                             <p>Select a destination:</p>
                                 <StyledSelect
-                                    value={valueForDestination() || undefined}
+                                    aria-label="Destination"
+                                        value={valueForDestination() || undefined}
                                     onChange={handleDestinationChanged}
                                 >
                                     <option value="">-- select --</option>
@@ -484,7 +458,7 @@ function RedirectsScreen(props) {
                             <FlexRow>
                                 <LargeButton
                                     disabled={!sourceType || !destinationType}
-                                    onClick={handleDestinationSelected}
+                                    onClick={() => configureDestination('selectDestinationSettings')}
                                 >
                                     Next
                                 </LargeButton>
@@ -497,7 +471,6 @@ function RedirectsScreen(props) {
                     </>
                 )
             case 'selectDestinationSettings':
-                const QRCode = require('qrcode.react');
 
                 return (
                     <>    
@@ -507,7 +480,7 @@ function RedirectsScreen(props) {
                             <>
                                 <p>Use the <strong>Manyfactor.io Companion</strong> app to scan this QR Code. You will be provided further instructions.</p>
                                 <p>When finished, click on &quot;Next&quot;</p>
-                                <p><QRCode value={destination} renderAs="svg" /></p>
+                                <p><QRCodeSVG value={destination} /></p>
                             </>
                         }
 
@@ -659,6 +632,7 @@ function RedirectsScreen(props) {
                             <FlexRow>
                                 <FullWidthDiv>
                                     <StyledSelect
+                                        aria-label="Source"
                                         onChange={handleSourceChanged}
                                         value={sourceType || undefined}
                                     >
@@ -674,6 +648,7 @@ function RedirectsScreen(props) {
 
                                 <FullWidthDiv>
                                     <StyledSelect
+                                        aria-label="Destination"
                                         value={valueForDestination() || undefined}
                                         onChange={handleDestinationChanged}
                                     >
@@ -693,7 +668,7 @@ function RedirectsScreen(props) {
                             <FlexRow>
                                 <LargeButton
                                     disabled={!sourceType || !destinationType || isLoading}
-                                    onClick={handleSelectRedirectTypesClicked}
+                                    onClick={() => configureDestination('selectSourceSettings')}
                                 >
                                     {isLoading ? 'Loading...' : 'Next' }
                                 </LargeButton>

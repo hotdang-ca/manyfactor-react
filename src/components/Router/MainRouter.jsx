@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Switch, Route } from 'react-router-dom';
+import { BrowserRouter, Switch, Route, Redirect } from 'react-router-dom';
 
 import Authentication from '../Authentication/Authentication';
 import UserProfile from '../UserProfile/UserProfile';
@@ -10,13 +10,17 @@ import EnrollFido2 from '../EnrollFido2/EnrollFido2';
 import SignedOut from '../Authentication/SignedOut';
 import EnrollDevice from '../EnrollDevice/EnrollDevice';
 
+import { TokenController } from '../../utils/cachedAssets';
+
 function MainRouter() {
+    const token = React.useSyncExternalStore(TokenController.subscribe, TokenController.fetchToken);
     const color = localStorage.getItem('io.manyfactor.THEME') || 'black';
 
     return (
         <BrowserRouter>
                 <div id="theme-provider" style={{ minHeight: '100vh', minWidth: '100vw', maxWidth: '100vw', color : color === 'dark-mode' ? 'white' : color, backgroundColor: color === 'dark-mode' ? '#1e1f29' : 'white' }}>
                 <Switch>
+                    {!token && <Redirect from="/me" to="/signed-out" />}
                     <Route path="/me/enroll-sms" exact={true}>
                         <EnrollSms />
                     </Route>

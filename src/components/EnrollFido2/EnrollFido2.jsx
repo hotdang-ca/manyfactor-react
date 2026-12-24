@@ -11,27 +11,9 @@ function EnrollFido2() {
     const [ credential, setCredential ] = useState(null);
     const [ user, setUser ] = useState(null);
     const [ message, setMessage ] = useState(null);
-    const [ credentialOptions, setCredentialOptions ] = useState(null);
     const [ loadingMessage, setLoadingMessage ] = useState(null);
 
     const history = useHistory();
-
-    useEffect(() => {
-        if (!credentialOptions) {
-            return;
-        }
-
-        create({publicKey: credentialOptions}).then((result) => {
-            setLoadingMessage('Storing credentials securely on the server.');
-            setIsLoading(true);
-
-            CredentialsController.update(TokenController.fetchToken(), credential, {fido2: result}).then((response) => {
-                setLoadingMessage(null);
-                setIsLoading(false);
-                setCurrentScreen('validateFido');
-            });
-        });
-    }, [ credentialOptions ]);
 
     useEffect(() => {
         const token = TokenController.fetchToken();
@@ -49,18 +31,28 @@ function EnrollFido2() {
             const errorJsx = 
             <>
                 { error.message}<br/>
-                <button onClick={() => history.push('/auth')}>Log in again.</button>
+                <button onClick={() => history.push('/auth/login')}>Log in again.</button>
             </>
 
             setMessage(errorJsx);
         });
     }, []);
 
-    const handleGetStartedClicked = () => {
-        ChallengeController.getFido2Options(user.id).then((result) => {
-            setCredentialOptions(result);
+    async function handleGetStartedClicked() {
+        setMessage(null);
+        try {
+            const publicKey = await ChallengeController.getFido2Options(user.id);
             setCurrentScreen('askForCredentials');
-        });
+            const fido2 = await create({ publicKey });
+            setIsLoading(true);
+            await CredentialsController.update(TokenController.fetchToken(), credential, { fido2 });
+            setCurrentScreen('validateFido');
+        } catch (error) {
+            setCurrentScreen(null);
+            setMessage(error.message);
+        } finally {
+            setIsLoading(false);
+        }
     }
 
     const handleGoBackClicked = () => {
@@ -135,40 +127,6 @@ function EnrollFido2() {
                             </PaddedContainer>
                         }
 
-                        {
-                            message && 
-                            <PaddedContainer>
-                                { message || 'There was a problem.' }
-                            </PaddedContainer>
-                        }
-                        
-                        <PaddedContainer>
-                            <LargeButton
-                                onClick={handleTestChallengeClicked}
-                            >
-                                Verify
-                            </LargeButton>
-                        </PaddedContainer>
-                    </>
-                )
-            case 'askForCredentials':
-                return (
-                    <>
-                        <h3>
-                            Device Enrollment
-                        </h3>
-
-                        <p>If you haven't already been prompted, activate your hardware device, pushing any primary buttons that may be present</p>
-                        <p>We'll wait here while you do so.</p>
-                        {
-                            message && 
-                            <PaddedContainer>
-                                Looks like there was a problem.
-                                <LargeButton>
-                                    Try Again?
-                                </LargeButton>
-                            </PaddedContainer>
-                        }
                     </>
                 );
             default:
@@ -180,6 +138,7 @@ function EnrollFido2() {
                         <ImportantParagraph>Important: You will need Chrome, Edge, Opera, or recent versions of Safari. Maybe we can determine that by the existence of <code>navigator.credentials</code>?</ImportantParagraph>
                         <PaddedContainer>
                             <LargeButton
+                                disabled={!user}
                                 onClick={handleGetStartedClicked}
                             >
                                 Get Started

@@ -1,7 +1,8 @@
+import { QRCodeSVG } from 'qrcode.react';
 import React, { useState, useEffect } from 'react';
 import { useHistory } from 'react-router-dom';
 import styled from 'styled-components';
-import OTPInput from 'otp-input-react';
+import NumericInput from '../NumericInput';
 
 import { MainContent, SmallButton, LargeButton } from '../CommonStyles';
 import { TokenController } from '../../utils/cachedAssets';
@@ -27,6 +28,7 @@ const Screens = {
     AddDevice: 'add-device',
     Confirm: 'confirm',
     VerifyChallenge: 'verify',
+    Done: 'done',
 }
 
 function EnrollDevice() {
@@ -61,7 +63,7 @@ function EnrollDevice() {
             const errorJsx = 
             <>
                 { error.message}<br/>
-                <button onClick={() => history.push('/auth')}>Log in again.</button>
+                <button onClick={() => history.push('/auth/login')}>Log in again.</button>
             </>
 
             setMessage(errorJsx);
@@ -75,7 +77,7 @@ function EnrollDevice() {
             setNewDevice(newDevice);
             setCurrentScreen(Screens.AddDevice);
         }).catch((error) => {
-            console.log('error', error);
+            setMessage(error.message);
             setIsAddingDevice(false);
         });
     }
@@ -88,19 +90,19 @@ function EnrollDevice() {
                 TokenController.storeToken(token); // a new token
                 setMessage('Saving factor to profile...');
 
-                CredentialsController.update(
+                return CredentialsController.update(
                     TokenController.fetchToken(),
                     credential, 
                     { deviceId: newDevice.id })
                 .then((result) => {
-                    console.log('credential save: ', result);
+                    setMessage(null);
                     setIsConfirming(false);
                     setCurrentScreen(Screens.Done);
-                }).catch((error) => {
-                    console.log('error', error);
-                    setMessage('There was a problem.');
                 });
-        });
+            }).catch(error => {
+                setMessage(error.message);
+                setIsConfirming(false);
+            });
     }
 
     const handleVerifyCodeChanged = (code) => {
@@ -121,7 +123,7 @@ function EnrollDevice() {
                 setIsVerifying(false);
             }
         }).catch((error) => {
-            console.log('Device error:', error);
+            setMessage(error.message);
             setIsVerifying(false);
         });
     }
@@ -133,7 +135,10 @@ function EnrollDevice() {
                 setMessage(null);
                 setIsSendingChallenge(false);
                 setCurrentScreen(Screens.VerifyChallenge);
-        });
+            }).catch(error => {
+                setMessage(error.message);
+                setIsSendingChallenge(false);
+            });
     }
 
     const commonHeader = () => (
@@ -146,22 +151,16 @@ function EnrollDevice() {
     const renderUserDevices = () => {
         const devices = user?.devices;
 
-        if (!devices || devices.length === 0) {
-            return <p>You you have no devices set up. Click &quot;Add&quot; to begin.</p>
-        }
-
         return (
             <>
-            <p>Here are your current devices. Select which one you'd like to set as your login device, or click &quot;<strong>Add</strong>&quot; to add an additional device.</p>
+            {!devices.length ? <p>Click Add to set up your first device.</p> :
+            <p>Here are your current devices. Select which one you'd like to set as your login device, or click &quot;<strong>Add</strong>&quot; to add an additional device.</p>}
             <div style={{ display: 'flex', flexDirection: 'row'}}>
             {
                 devices.map((device) => {
                     return (
                         <div key={device.id} style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 175, width: 100, border: '1px solid #a0a0a0', padding: '0 8px', margin: '0 8px'}}>
                             { device.name || 'Unnamed'}
-                            <span style={{ marginTop: 8, fontSize: 10, display: 'block' }}>
-                                { device.firebaseToken ? 'Ready for notifications' : 'Not set up' }
-                            </span>
                         </div>  
                     );
                 })
@@ -180,17 +179,14 @@ function EnrollDevice() {
     }
 
     const renderQrCode = () => {
-        const QRCode = require('qrcode.react');
         return (
             <>
                 <p>Use the <strong>Manyfactor.io Companion</strong> app to scan this QR Code. You will be provided further instructions.</p>
                 <p>When finished, click on &quot;Next&quot;</p>
-                <p><QRCode value={newDevice?.id} renderAs="svg" /></p>
+                <p><QRCodeSVG value={newDevice?.id} /></p>
                 {/* TODO: poll the server and wait for a the name to show up in the database */}
 
-                <Content>
-                    { message }
-                </Content>
+
 
                 <LargeButton
                     onClick={handleDeviceScanned}
@@ -250,14 +246,7 @@ function EnrollDevice() {
                             </Content>
 
                             <Content>
-                                <OTPInput
-                                    value={verifyCode}
-                                    onChange={handleVerifyCodeChanged}
-                                    autoFocus
-                                    OTPLength={6}
-                                    otpType="number"
-                                    disabled={false}
-                                />
+                                <NumericInput value={verifyCode} onChange={handleVerifyCodeChanged} length={6} />
                             </Content>
 
                             <Content>
@@ -294,11 +283,7 @@ function EnrollDevice() {
                 <>
                     { commonHeader() }
 
-                    { message && 
-                        <Content>
-                            { message }
-                        </Content>
-                    }
+
                 </>
                 );
         }
@@ -307,6 +292,7 @@ function EnrollDevice() {
     return (
         <EnrollDeviceContainer>
             <MainContent>
+                { message && <Content>{message}</Content> }
                 { isLoading ? <em>Loading...</em> : renderCurrentScreen(currentScreen) }
                 <SmallButton onClick={() => history.push('/me')}>
                     Go back

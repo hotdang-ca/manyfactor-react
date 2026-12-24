@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import OTPInput from 'otp-input-react';
+import NumericInput from '../NumericInput';
 import { useHistory, useRouteMatch } from 'react-router-dom';
 import { get } from '@github/webauthn-json';
 
@@ -70,7 +70,8 @@ function Authentication() {
         checkOtp(input); // TODO: maybe this can be a useEffect...
     }
 
-    const validateOtp = () => {
+    const validateOtp = event => {
+        event.preventDefault();
         setIsLoading(true);
         setLoadingMessage('Validating token...');
 
@@ -170,6 +171,9 @@ function Authentication() {
                 setLoadingMessage('');
                 setIsLoading(false);
             }
+        }).catch(error => {
+            setIsLoading(false);
+            setErrorMessage(error.message);
         });
     }
 
@@ -236,15 +240,7 @@ function Authentication() {
                             <p>Enter the 6-digit code sent to {channel}.</p>
 
                             <Form onSubmit={validateOtp}>
-                                <OTPInput
-                                    value={OTP}
-                                    onChange={otpChanged}
-                                    autoFocus
-                                    onSubmit={validateOtp}
-                                    OTPLength={6}
-                                    otpType="number"
-                                    disabled={false}
-                                />
+                                <NumericInput value={OTP} onChange={otpChanged} length={6} />
 
                                 {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
 
@@ -347,14 +343,7 @@ function Authentication() {
                         <p>If you've checked there, and you still haven't received it, <ChromelessButton onClick={handleSendAnotherClicked}>send another</ChromelessButton>. This will clear the old challenge, and set up a new one.</p>
 
                         <Form onSubmit={validateOtp}>
-                            <OTPInput
-                                value={OTP}
-                                onChange={otpChanged}
-                                autoFocus
-                                OTPLength={6}
-                                otpType="number"
-                                disabled={false}
-                            />
+                            <NumericInput value={OTP} onChange={otpChanged} length={6} />
 
                             {errorMessage && <ErrorMessage>{errorMessage}</ErrorMessage>}
                             <LargeButton
@@ -435,7 +424,7 @@ function Authentication() {
             setErrorMessage();
             setLoadingMessage('Setting up challenge...');
 
-            ChallengeController.newEmail(email, user.id)
+            return ChallengeController.newEmail(email, user.id)
                 .then((newEmailChallengeResponse) => {
                     if (newEmailChallengeResponse === 'ok') {
                         setEnrollmentStep(1);
@@ -444,8 +433,8 @@ function Authentication() {
                     }
                 });
         }).catch((error) => {
-            console.error(error);
-            setErrorMessage(error);
+            setIsLoading(false);
+            setErrorMessage(error.message);
         });
     }
 

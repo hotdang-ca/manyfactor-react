@@ -33,7 +33,7 @@ function EnrollYubikeyOtp() {
             const errorJsx = 
             <>
                 { error.message}<br/>
-                <button onClick={() => history.push('/auth')}>Log in again.</button>
+                <button onClick={() => history.push('/auth/login')}>Log in again.</button>
             </>
 
             setMessage(errorJsx);
@@ -53,13 +53,13 @@ function EnrollYubikeyOtp() {
         }).then((credentialResponse) => {
             const { credential: newCredential } = credentialResponse;
 
-            if (!newCredential.yubikeyIdentifier) {
+            if (!newCredential.hasYubikey) {
                 setMessage('Your Yubikey was not able to be registered. Try again.');
                 setIsLoading(false);
                 return;
             }
 
-            ChallengeController.newYubikeyOtp(
+            return ChallengeController.newYubikeyOtp(
                 credential.email,
                 user.id,
             ).then((_) => {

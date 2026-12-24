@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { useHistory } from 'react-router-dom';
-import OTPInput from 'otp-input-react';
+import NumericInput from '../NumericInput';
 
 import { TokenController } from '../../utils/cachedAssets';
 import { UserController, CredentialsController, ChallengeController } from '../../utils/apiProxy';
@@ -96,7 +96,7 @@ function EnrollSms() {
             const errorJsx = 
             <>
                 { error.message}<br/>
-                <button onClick={() => history.push('/auth')}>Log in again.</button>
+                <button onClick={() => history.push('/auth/login')}>Log in again.</button>
             </>
 
             setMessage(errorJsx);
@@ -136,6 +136,9 @@ function EnrollSms() {
             setMessage(null);
             setIsLoading(false);
             setCurrentScreen('verifySms');
+        }).catch(error => {
+            setIsLoading(false);
+            setMessage(error.message);
         });
     }
 
@@ -150,13 +153,13 @@ function EnrollSms() {
             TokenController.storeToken(token);
             setMessage('Saving factor to profile...');
 
-            CredentialsController.update(TokenController.fetchToken(), credential, { sms: newSms }).then((response) => {
+            return CredentialsController.update(TokenController.fetchToken(), credential, { sms: newSms }).then((response) => {
                 setIsLoading(false);
                 setCurrentScreen('done');
-            }).catch((error) => {
-                setIsLoading(false);
-                setMessage('There was a problem.');
             });
+        }).catch(error => {
+            setIsLoading(false);
+            setMessage(error.message);
         });
     }
 
@@ -169,14 +172,7 @@ function EnrollSms() {
                     </Content>
 
                     <Content>
-                        <OTPInput
-                            value={verifyCode}
-                            onChange={handleVerifyCodeChanged}
-                            autoFocus
-                            OTPLength={6}
-                            otpType="number"
-                            disabled={false}
-                        />
+                        <NumericInput value={verifyCode} onChange={handleVerifyCodeChanged} length={6} />
                     </Content>
 
                     <Content>
@@ -215,14 +211,7 @@ function EnrollSms() {
                 { 
                 !isLoading && 
                     <Content>
-                        <OTPInput
-                            value={newSms}
-                            onChange={smsChanged}
-                            autoFocus
-                            OTPLength={10}
-                            otpType="number"
-                            disabled={false}
-                        />
+                        <NumericInput value={newSms} onChange={smsChanged} length={10} />
                     </Content>
                 }
 
