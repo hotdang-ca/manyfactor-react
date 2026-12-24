@@ -8,6 +8,8 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
+        // Let jsdom provide storage instead of Node's file-backed global.
+        execArgv: ['--no-experimental-webstorage'],
         setupFiles: ['./src/setupTests.js'],
     },
 });
