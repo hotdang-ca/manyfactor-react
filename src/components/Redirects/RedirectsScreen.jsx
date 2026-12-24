@@ -28,6 +28,7 @@ function RedirectsScreen(props) {
     const { message, currentScreen, credential, providers, redirects } = props;
 
     const [ currentStep, setCurrentStep ] = useState();
+    const [ name, setName ] = useState('');
     const [ source, setSource ] = useState(null);
     const [ sourceRegion, setSourceRegion ] = useState('any');
     const [ destination, setDestination] = useState(null);
@@ -145,7 +146,7 @@ function RedirectsScreen(props) {
                 setPurchasedNumber(foundNumber);
             }
             await RedirectsController.add({
-                source, destination, sourceType, destinationType,
+                name: name.trim(), source, destination, sourceType, destinationType,
                 sharedSecondarySource: sourceType === SourceTypes.SHARED_SMS ? selectedProvider.phoneNumbers : undefined,
             }, props.user.id);
             setCurrentStep('done');
@@ -271,7 +272,8 @@ function RedirectsScreen(props) {
             return (
                 <FlexRow key={redirect.id}>
                     <div style={{ width: '100%'}}>
-                        <strong>{sourceJsx}</strong>
+                        <strong>{redirect.name}</strong>
+                        <div>{sourceJsx}</div>
                     </div>
                     <div style={{ width: '100%'}}>
                         is forwarded to
@@ -310,7 +312,10 @@ function RedirectsScreen(props) {
                 { redirectsJsx }
             </PaddedContainer>
             <LargeButton
-                onClick={ () => setCurrentStep('selectProvider') }
+                onClick={() => {
+                    setName('');
+                    setCurrentStep('selectProvider');
+                }}
             >
                 Add {redirects && redirects.length ? 'another' : 'your first' } redirect
             </LargeButton>
@@ -404,6 +409,15 @@ function RedirectsScreen(props) {
                             Review your Redirect
                         </h3>
                         <PaddedContainer>
+                            <label>
+                                Redirect name
+                                <Input
+                                    required
+                                    placeholder="e.g. QuickBooks Online"
+                                    value={name}
+                                    onChange={event => setName(event.target.value)}
+                                />
+                            </label>
                             <p>You have chosen an incoming { sourceType === SourceTypes.SHARED_SMS ? selectedProvider.description : sourceType } 2FA request that will be delivered to <strong>{(sourceType === ChallengeTypes.EMAIL ? source : formatSms(source)) }</strong>.</p>
                             {
                                 sourceType === SourceTypes.SHARED_SMS && <p>Only you will receive messages from <strong>{ selectedProvider.name }</strong> (via <strong>{ selectedProvider.phoneNumbers}</strong>) sent to this number.</p>
@@ -433,7 +447,7 @@ function RedirectsScreen(props) {
                                 </LargeButton>
 
                                 <LargeButton
-                                    disabled={isSaving}
+                                    disabled={isSaving || !name.trim()}
                                     onClick={handleSaveRedirectClicked}
                                 >
                                     Save
@@ -605,7 +619,7 @@ function RedirectsScreen(props) {
                         <BoxContainer>
                             <div>
                                 <h3>Select a provider</h3>
-                                <StyledSelect value={selectedProvider?.id || undefined} onChange={handleProviderChanged}>
+                                <StyledSelect aria-label="Provider" value={selectedProvider?.id || undefined} onChange={handleProviderChanged}>
                                     <option>-- select a provider --</option>
                                     {
                                         props.providers.map((provider) => {

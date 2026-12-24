@@ -39,6 +39,7 @@ function TwoFactorRequestsScreen({ currentScreen, onScreenChanged }) {
                 <p>Nothing here. You can <ChromelessButton onClick={onScreenChanged}>set up a redirect</ChromelessButton>.</p>}
             {Object.entries(inbox).map(([id, messages]) => messages.length > 0 && (
                 <div key={id}>
+                    <h3>{messages[0].name}</h3>
                     {messages.map(message => (
                         <div key={message.id}>
                             <strong>{message.from}</strong>

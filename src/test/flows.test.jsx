@@ -123,14 +123,23 @@ test('a User creates, views and deletes an email Redirect', async () => {
     await ui.selectOptions(screen.getByLabelText('Source'), 'email');
     await ui.selectOptions(screen.getByLabelText('Destination'), email);
     for (let step = 0; step < 3; step++) await ui.click(screen.getByText('Next'));
-    await ui.click(screen.getByRole('button', { name: 'Save' }));
+    const name = screen.getByLabelText('Redirect name');
+    const save = screen.getByRole('button', { name: 'Save' });
+    expect(name).toBeRequired();
+    expect(save).toBeDisabled();
+    await ui.type(name, '  ');
+    expect(save).toBeDisabled();
+    await ui.type(name, 'QuickBooks Online  ');
+    await ui.click(save);
     await ui.click(await screen.findByText('Back to Profile'));
     expect(redirects[0]).toMatchObject({
+        name: 'QuickBooks Online',
         source: expect.stringMatching(/@manyfactor\.io$/), sourceType: 'email',
         destination: email, destinationType: 'email',
     });
     await ui.click(screen.getAllByText('Redirects')[0]);
     await screen.findByText(redirects[0].source);
+    expect(screen.getByText('QuickBooks Online')).toBeVisible();
     await ui.click(screen.getByText('Delete'));
     await ui.click(screen.getByText('Confirm deletion'));
     await screen.findByText('Add your first redirect');
@@ -161,8 +170,8 @@ test('a User can add their first device and sees a denied lookup without losing 
 });
 
 test('the inbox lists and clears 2FA Requests with the session token', async () => {
-    const redirect = { id: 'd012ba03-ff2a-494d-8689-d3606335e300' };
-    const message = { id: 'a08c7d06-23d2-4349-937d-5cb6d43073ff', from: 'Example Bank' };
+    const redirect = { id: 'd012ba03-ff2a-494d-8689-d3606335e300', name: 'BankCorp Wire' };
+    const message = { id: 'a08c7d06-23d2-4349-937d-5cb6d43073ff', name: redirect.name, from: 'Example Bank' };
     serveProfile([redirect]);
     server.use(
         http.get('/api/v1/webhooks', ({ request }) => protectedResponse(request, { [redirect.id]: [message] })),
@@ -175,6 +184,7 @@ test('the inbox lists and clears 2FA Requests with the session token', async () 
     await ui.click(screen.getByText('Clear'));
     await screen.findByText(/Nothing here/);
     expect(screen.queryByText(/Example Bank/)).toBeNull();
+    expect(screen.queryByText('BankCorp Wire')).toBeNull();
 });
 
 test('denied FIDO enrollment shows the API error', async () => {
@@ -187,8 +197,8 @@ test('denied FIDO enrollment shows the API error', async () => {
 });
 
 test('opening the inbox leaves bodies unread until the User chooses to view a Redirect', async () => {
-    const redirect = { id: 'd012ba03-ff2a-494d-8689-d3606335e300' };
-    const message = { id: 'a08c7d06-23d2-4349-937d-5cb6d43073ff', from: 'Example Bank' };
+    const redirect = { id: 'd012ba03-ff2a-494d-8689-d3606335e300', name: 'BankCorp Wire' };
+    const message = { id: 'a08c7d06-23d2-4349-937d-5cb6d43073ff', name: redirect.name, from: 'Example Bank' };
     let reads = 0;
     serveProfile([redirect]);
     server.use(
@@ -202,9 +212,11 @@ test('opening the inbox leaves bodies unread until the User chooses to view a Re
     await screen.findByText('Ada Lovelace');
     await ui.click(screen.getByText('2FA Inbox'));
     await screen.findByText('Example Bank');
+    expect(screen.getByText('BankCorp Wire')).toBeVisible();
     expect(reads).toBe(0);
     await ui.click(screen.getByText(/View all messages/));
     expect(await screen.findByText('Example message')).toBeVisible();
+    expect(screen.getByText('BankCorp Wire')).toBeVisible();
     expect(reads).toBe(1);
 });
 
@@ -257,9 +269,61 @@ test('retrying a denied SMS Redirect does not buy the number twice', async () =>
     await screen.findByText('Number request');
     await ui.click(screen.getByText('Next'));
     await ui.click(screen.getByText('Next'));
+    expect(screen.getByText('Save')).toBeDisabled();
+    await ui.type(screen.getByLabelText('Redirect name'), 'BankCorp Wire');
     await ui.click(screen.getByText('Save'));
     await screen.findByText(/do not have permission/);
+    expect(screen.getByLabelText('Redirect name')).toHaveValue('BankCorp Wire');
     await ui.click(screen.getByText('Save'));
     await screen.findByText('Back to Profile');
     expect(purchases).toBe(1);
+});
+
+test('a shared SMS Redirect uses a custom name rather than the provider name', async () => {
+    serveProfile();
+    const provider = { id: 'provider-1', name: 'Example Bank', description: 'Banking', phoneNumbers: '12345' };
+    let submitted;
+    server.use(
+        http.get('/api/v1/providers', () => HttpResponse.json({ providers: [provider] })),
+        http.get('/api/v1/numbers/shortcode/12345', ({ request }) =>
+            protectedResponse(request, { availableNumber: { phoneNumber: '+12045550123' } })),
+        http.post('/api/v1/users/' + user.id + '/redirects', async ({ request }) => {
+            submitted = await request.json();
+            return protectedResponse(request, { redirect: submitted });
+        }),
+    );
+    const ui = signedIn();
+    await screen.findByText('Ada Lovelace');
+    await ui.click(screen.getAllByText('Redirects')[0]);
+    await ui.click(screen.getByText('Add your first redirect'));
+    await ui.selectOptions(screen.getByLabelText('Provider'), provider.id);
+    await ui.click(screen.getAllByText('Next')[0]);
+    await ui.click(await screen.findByText('Next'));
+    await ui.selectOptions(screen.getByLabelText('Destination'), 'keep');
+    await ui.click(screen.getByText('Next'));
+    await ui.click(screen.getByText('Next'));
+    expect(screen.getByText('Save')).toBeDisabled();
+    await ui.type(screen.getByLabelText('Redirect name'), 'Business banking');
+    await ui.click(screen.getByText('Save'));
+    await screen.findByText('Back to Profile');
+    expect(submitted).toMatchObject({ name: 'Business banking', sourceType: 'shared-sms', sharedSecondarySource: '12345' });
+});
+
+test('canceling a Redirect does not reuse its name for a new Redirect', async () => {
+    serveProfile();
+    const ui = signedIn();
+    await screen.findByText('Ada Lovelace');
+    await ui.click(screen.getAllByText('Redirects')[0]);
+    async function startRedirect() {
+        await ui.click(screen.getByText('Add your first redirect'));
+        await ui.selectOptions(screen.getByLabelText('Source'), 'email');
+        await ui.selectOptions(screen.getByLabelText('Destination'), 'keep');
+        for (let step = 0; step < 3; step++) await ui.click(screen.getByText('Next'));
+    }
+    await startRedirect();
+    await ui.type(screen.getByLabelText('Redirect name'), 'Canceled service');
+    for (let step = 0; step < 3; step++) await ui.click(screen.getByText('Back'));
+    await ui.click(screen.getByText('Cancel'));
+    await startRedirect();
+    expect(screen.getByLabelText('Redirect name')).toHaveValue('');
 });
